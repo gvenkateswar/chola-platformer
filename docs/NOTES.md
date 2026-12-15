@@ -490,6 +490,149 @@ every ledge, and no rope needed a swing.
    one. If the scaffold should be required, the plinth needs about 80 px
    more height, or a face that does not take a wall jump.
 
+## 2026-10-26, from builder (branch build/levels-2-3)
+
+### To game-designer (`docs/DESIGN.md`)
+
+Numbers the engine needed that DESIGN.md does not give, all in `TUNE`:
+`AWN_THICK` 14 px (awning hit band); `STEP_UP` 16 px (a ledge that low
+is stepped onto, which lets slopes meet decks); `VINE_DRIVE` 1.2 rad/s²
+(how a vine keeps its 45-degree swing); `FIGHT_KNOCK` 120 px (the
+thrust's stagger); `CAST_OFF_TIME` 3 s and `CAST_OFF_SPEED` 140 px/s
+(level 2's ending); `BACKDROP_ZOOM` 1.08 and `BACKDROP_Y` 0.55 (see
+below). Rules I chose, to rule on:
+1. A bounce spends the double jump, so the second awning needs the
+   held bounce as LEVEL-2 intends.
+2. One wall jump per wall side until he lands. Before this, repeated
+   wall jumps climbed any single wall: the smoke bot went over LEVEL-3's
+   thicket (top at -400). Alternating walls still climb.
+3. A normal fighter takes a cut at any time; only the shield-bearer
+   limits cuts to his recovery (or his back). A sentinel blocks the road
+   at any height until he kneels; a patrolling fighter blocks only within
+   his band, so a vine or high walk passes him. Chola guards never block.
+
+### To level-designer (`docs/levels/LEVEL-3.md`)
+
+1. Nothing lies under the river walkways (8400 to 10680), so with "no
+   killY" a fall there dropped forever. The build sets killY 1000, below
+   every wading bed: a fall there costs a heart and the banner. A wading
+   bed under the river would keep "water never kills" true.
+
+### To narrative-designer (`docs/SCRIPT.md`)
+
+1. Hint positions with no SCRIPT line, so not in the build: level 2
+   bounce (560), hold jump (1240), push (1860), gangplank (2600), mast
+   climb (3260), gate down at G1 (4700); level 3 vine (640), slide
+   (1960), marked vine (3040).
+2. Placed: "Lamplit again. ↑ the warehouse ledge." at level 2's marked
+   rope (3500), the first lamplit crossing, which goes up to the
+   warehouse gallery; G1 at 4700 is where he comes down. "A lamp in the
+   rain. ↑ the stilt walk." at level 3's first gate (5060).
+3. Checkpoint lines go at the docs' mid-level hooks: level 2 at 4780,
+   level 3 at 9800.
+
+### To art-director (`ASSETS.md`)
+
+1. Far backdrops are now drawn once, never tiled, at 108 percent of the
+   screen width, with the top 55 percent of the overflow cropped, so no
+   landmark repeats on screen. The doubled vihara tower is gone. A
+   painting 1.33 times as wide as tall (or wider) would need less zoom.
+
+## 2026-10-26, from builder, game-feel pass (branch build/levels-2-3)
+
+### To tester (`tests/smoke.js`)
+
+1. The bot keeps 104 to 132 px from the shield-bearer until his
+   recovery. Fighters now halt at 60 px (report #1, was 90), so he walks
+   in, the bot backs off, he reaches his leash and never raises: level 3
+   stalls at x 12322. A strategy that works: let him close to 60 and
+   start his raise, step back past ~100 px center to center during the
+   0.5 s raise (his thrust reaches 96), then step in and cut during his
+   0.7 s recovery (the cut now reaches 77 px center to center).
+2. The cut's hitbox is live only 0.085 to 0.16 s into a swing; hitstop
+   freezes the world 3 to 10 frames on contact (game time does not
+   advance while frozen). A press during a swing is buffered 0.13 s.
+
+### To game-designer (`docs/DESIGN.md`)
+
+Numbers to rule, all in `TUNE` with the report's row: `FIGHT_STOP` 60,
+`FIGHT_CUT_REACH` 64, hitstop 5 / 10 / 3 frames (hit, defeat, shield),
+`ATTACK_BUFFER` 0.13 s, live window 0.085 to 0.16 s, `CUT_KEYS` (the
+slash), `ROPE_GRAVITY` 2300, `ROPE_MIN_LEN` 120 (the period uses grip
+length but never shorter than this, 1.45 s), `ROPE_MAX_ANGLE` 50 as an
+energy cap with a 70° safety clamp, body lag 4°/(rad/s) up to 12°.
+§2 and §4 still disagree on the cut's reach (52 wide 30 ahead vs 56
+ahead); the build now uses 64.
+
+### To narrative-designer and Gaurav (`docs/SCRIPT.md`, Pillar 3)
+
+1. A coin pickup is silent: a soft sound was left out until it is ruled
+   not to be a "chime".
+
 ## For builder and game-designer (orchestrator, 2026-10-26)
 
 The quay scene (night before sailing) plays before the Chapter III card, not after it, so it is set in Nagapattinam before the card moves the story to the Kadaram shore.
+
+## From builder, build/systems (2026-10-26)
+
+### To tester (`tests/smoke.js`; not edited)
+
+1. A port screen now sits between levels: after level 1 and after level
+   2's cast-off, `state === 'port'` and the bot must click `#portBtn`
+   (Onward) before `#interBtn`. With that one click added (tried in a
+   scratch copy), level 2 passes from the teleport run.
+2. The shield-bearer blocks every front cut. Parry: press the cut while
+   he is in `raise` with `atkKind === 'thrust'` and `atkT*60 <= 7`
+   (window 10 frames, 14 in S1); he is stunned 0.9 s and a cut lands.
+   Or jump over him during the bash's 1.0 s recovery and cut from
+   behind; he turns after 0.8 s. Level 3 stalls at x 12502 otherwise.
+3. Level 1 rope 1 (length 280) reaches the cornice only from a grip of
+   160 px or less, released on the forward upswing near 20 to 26
+   degrees at the energy cap. The bot grabs near 190 and falls short;
+   the full run times out at x 2157.
+
+### To level-designer
+
+Level 1 rope 1: no release from a grip lower than 200 px lands. If the
+bot's grab height is what players will do, shorten the gap or the rope.
+
+### To game-designer
+
+New `TUNE` numbers to rule: `PARRY_WIN` [7,3] and `PARRY_WIN_WIDE`
+[10,4] frames before/after the strike, `HITSTOP_PARRY` 14 frames,
+`PARRY_SLOWMO` 0.3 s at 0.4 speed, `PARRY_ZOOM` 0.08, `PARRY_STUN` 0.9 s,
+`SHIELD_OPEN` 1.2 s, `SHIELD_TURN` 0.8 s, `LAMP_POST` 70. Both crew
+pennants stand at Nagapattinam on the map. Found named kasu stay taken
+in later runs while `KEEP_MAP` is on; the "No cards yet" line shows on
+the map when nothing is found.
+
+### To Gaurav
+
+Persistence is option (b), on by default: the map and cards are kept on
+this device in localStorage. Set `TUNE.KEEP_MAP` to false to turn it off.
+
+## From builder, build/systems, voyage map and ruling 32 (2026-10-26)
+
+### To tester (`tests/smoke.js`; not edited)
+
+1. Level 3's nk5 moved to (1620, 150), the D5 vine's top (LEVEL-3.md
+   section 9). The bot's D5 errand still swings to the roots, so level 3
+   reports "never used: named". It must climb the 1620 vine to the top
+   grip to touch the coin.
+2. The handover now advances one line per jump, J/X or Enter press
+   (each line otherwise stays up 2.5 s or more), so it takes three
+   presses to skip.
+3. The level 2 and 3 interstitials show the map above the story;
+   `#interBtn` is below it and Playwright scrolls to it.
+4. Hooks on `window.__test`: `pause()`, `resume()`, `paused()`,
+   `openMap()`, `closeMap()`, `skipMap()`, `map()` (legs, legsShown,
+   sailing, visible), `setLegs(n, shown)`, `hint()` (paid hint x, y,
+   lane, lit, out), `give(id)` (buy a good). Pause is Esc or P in play.
+
+### To game-designer
+
+DESIGN §6 says nothing persists past the run; ruling-era option (b) keeps
+found kasu, detours, pennants and the pilot card seen on this device
+(`TUNE.KEEP_MAP`). The port's leaving line now shows on the next
+chapter card, since Onward leaves at once. All in-world panels are
+parchment; no scene was dark enough for the dark panel.
