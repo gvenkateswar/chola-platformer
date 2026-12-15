@@ -399,6 +399,9 @@ sheet.save(out)`;
       };
       let vineT0 = null, vineDone = false, vineJumpAt = -1e9, errand = null, retreating = false, ropeWait = null, plan = null, ropeT0 = null, curDir = 1, downDown = false;
       // hold right, left or neither (the run keys cancel each other when both are down)
+      // a patrolling or chasing Chola guard in this lane, from 60 px behind to `range` ahead (y null: any height in the lane's floor band)
+      const guardAhead = (lane, x, y, range) => level.guards.find(g => g.type === 'guard' && !g.dead && g.mode !== 'scold' && g.lane === lane &&
+        (y === null || Math.abs(y - g.y) <= 90) && g.x - x > -60 && g.x - x < range);
       const setDir = (d) => {
         if (d === curDir) return;
         press('ArrowRight', d === 1); press('ArrowLeft', d === -1); curDir = d;
@@ -605,6 +608,26 @@ sheet.save(out)`;
           st = now;
           return;
         }
+        // a Chola guard ahead in this lane (levels 1 and 2). Since the owner's 2026-12-15 ruling a guard who spots
+        // us sprints faster than we run and catches on touch, so: leap a gate here if one leads to footing in
+        // another lane; else keep out of his sight while he faces us, and run past behind his back once he turns.
+        if (p.onGround && !p.climb && !p.leap) {
+          const g = guardAhead(p.lane, p.x, p.y, 700);
+          if (g) {
+            const alt = [0, 1, 2].filter(l => l !== p.lane && Math.abs(l - p.lane) === 1 && canShift(p, l) && !guardAhead(l, p.x, null, 500) && anyBelow(l, p.x + 160, p.y - 300) !== null);
+            if (alt.length && now - lastShift > 350) {
+              const tl = alt[0]; logit('guard-shift', Math.round(p.x), p.lane, tl);
+              press(tl < p.lane ? 'ArrowUp' : 'ArrowDown', true); press(tl < p.lane ? 'ArrowUp' : 'ArrowDown', false); lastShift = now; st = now; return;
+            }
+            const d = g.x - p.x;
+            if (g.mode === 'chase') { setDir(-1); st = now; return; }                    // spotted: run back the way we came
+            if (g.dir < 0 && d < 420) { setDir(d < 380 && groundAt(p.lane, p.x - 40, p.y, 0) !== null ? -1 : 0); st = now; return; }    // he faces us: hold back out of sight
+            if (g.dir < 0) { setDir(0); st = now; return; }                              // wait for his back
+            // his back is turned: follow, but never overtake him on his floor; a ledge above ahead is the way past
+            const ledge = plats.some(q => (q[4] ?? 1) === p.lane && q[0] + q[2] > p.x && q[0] < Math.min(p.x + 260, g.x - 60) && p.y - q[1] >= 80 && p.y - q[1] <= 150);
+            if (d < 150 && !ledge) { setDir(0); st = now; return; }
+          }
+        }
         // walking up to a pole whose top lies well above our feet: hold up beside it to grab it
         const pole = (level.poles || []).find(o => o.lane === p.lane && o.x > p.x - 20 && o.x < p.x + 110 &&
           o.top < p.y - 100 && Math.abs(o.bot - p.y) < 40);
@@ -626,6 +649,9 @@ sheet.save(out)`;
             if (!path) plan = null;
             else if (path.length > 1 && (path[1][4] ?? 1) !== (here[4] ?? 1)) {
               const tl = path[1][4] ?? 1, B = path[1];
+              // a guard in the target lane who faces us (or chases): wait at the gate for his back
+              const tg = guardAhead(tl, p.x, null, 650);
+              if (tg && (tg.dir < 0 || tg.mode === 'chase') && canShift(p, tl)) { setDir(0); st = now; return; }
               // the gate must be under us AND the footing we land on must be the planned platform
               if (canShift(p, tl) && p.x > B[0] - 6 && p.x < B[0] + B[2] + 6 && B[1] > p.y - 150 && B[1] < p.y + 250) {
                 wantFar = true;
@@ -636,7 +662,7 @@ sheet.save(out)`;
         }
         // off the main lane with no plan running: step back to lane 1 where lane-1 footing runs on ahead
         const onErrand = errand && errand.c && errand.phase >= 1 && errand.phase < 3;   // the errand steps back by itself
-        if (!plan && !onErrand && p.lane !== 1 && here && canShift(p, 1) && foot1(p.x + 20) && (foot1(p.x + 150) || level.goal.x - p.x < 400)) {
+        if (!plan && !onErrand && p.lane !== 1 && here && canShift(p, 1) && !guardAhead(1, p.x, null, 500) && foot1(p.x + 20) && (foot1(p.x + 150) || level.goal.x - p.x < 400)) {
           wantFar = true;
           if (now - lastShift > 350) { logit('back', Math.round(p.x), p.lane); const key = p.lane > 1 ? 'ArrowUp' : 'ArrowDown'; press(key, true); press(key, false); lastShift = now; }
         }
