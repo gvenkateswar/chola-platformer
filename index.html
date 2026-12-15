@@ -203,6 +203,7 @@
     <div class="rule"></div>
     <button class="btn" id="resumeBtn">Resume</button>
     <button class="btn btn2" data-map>Voyage map</button>
+    <button class="btn btn2" id="musicBtn">Music: on</button>
   </div>
   <div class="overlay" id="cardScreen" hidden><div class="sheet">
     <div class="eyebrow">A card kept on the voyage</div>
@@ -567,12 +568,99 @@ function audioInit(){
   try{
     AC = new (window.AudioContext||window.webkitAudioContext)();
     masterGain = AC.createGain(); masterGain.gain.value = 0.5; masterGain.connect(AC.destination);
-    const lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=320; lp.Q.value=0.6;
-    const g = AC.createGain(); g.gain.value = 0.03; lp.connect(g); g.connect(masterGain);
-    [110, 110.7, 164.8].forEach(f=>{
-      const o = AC.createOscillator(); o.type='sawtooth'; o.frequency.value=f; o.connect(lp); o.start();
-    });
+    // the old constant drone is replaced by the music's tanpura (MUSIC below)
+    musicGain = AC.createGain(); musicGain.gain.value = MUSIC.on ? TUNE_MUSIC.VOL : 0; musicGain.connect(masterGain);
+    const lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800; lp.connect(musicGain);
+    musicBus = lp;
   }catch(e){}
+}
+// ============================================================ music (owner, 2026-12-15: "add music")
+// Made in code, no files: a tanpura drone, a mridangam-like drum cycle, and a sparse bamboo-flute line in
+// a raga-flavored scale per place. It speeds up and the drums thicken while a guard chases or a fighter
+// is engaged. N turns the music off and on. The scales are a flavor, not a claim [invented].
+const TUNE_MUSIC = {
+  VOL:        0.8,    // music bus level under the master (peaks near the jump sound)
+  LOOKAHEAD:  0.15,   // s of notes scheduled ahead
+  TENSE_RATE: 1.22,   // tempo multiplier while in danger
+  TENSE_EASE: 1.5,    // s the danger feel lingers after it ends
+};
+const MUSIC_PLACES = [
+  // Thanjavur: Mohanam-like pentatonic on D, unhurried
+  {tonic:146.83, scale:[0,2,4,7,9],  bpm:88,  drum:'x.k.T.k.x.kkT.k.', flute:0.30},
+  // Nagapattinam: Hamsadhwani-like on E, brighter and quicker
+  {tonic:164.81, scale:[0,2,4,7,11], bpm:100, drum:'x.kTx.k.T.kxT.kk', flute:0.36},
+  // Kadaram: Hindolam-like on C, darker and driving
+  {tonic:130.81, scale:[0,3,5,8,10], bpm:110, drum:'x.kkT.kxx.kTT.kk', flute:0.26},
+];
+let musicGain = null, musicBus = null;
+const MUSIC = { on:true, next:0, step:0, tense:0, deg:5, seed:1, place:-1, tanpura:0 };
+function musicRand(){ MUSIC.seed = (MUSIC.seed*16807) % 2147483647; return (MUSIC.seed - 1)/2147483646; }
+function mNote(freq, t, dur, type, vol, att=0.01, bend=0, dest){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if(bend) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + bend), t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest || musicBus); o.start(t); o.stop(t + dur + 0.05);
+  return o;
+}
+function mNoise(t, dur, vol, freq, dest){
+  const n = AC.sampleRate*dur|0, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n, 3);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=1.2;
+  const g = AC.createGain(); g.gain.value = vol;
+  src.connect(f); f.connect(g); g.connect(dest || musicBus); src.start(t);
+}
+function musicDanger(){
+  if(state !== 'play' || !level || !level.guards) return false;
+  return level.guards.some(g => !g.dead && (g.mode === 'chase' || (g.type !== 'guard' && g.mode !== 'patrol' && g.mode !== 'kneel' && g.mode !== 'stand' && g.mode !== 'return')));
+}
+function musicUpdate(dt){
+  if(!AC || !musicBus) return;
+  const playing = state === 'play' && !paused;
+  const place = MUSIC_PLACES[Math.min(levelIdx||0, MUSIC_PLACES.length-1)];
+  if(MUSIC.place !== levelIdx){ MUSIC.place = levelIdx; MUSIC.seed = 7 + (levelIdx||0)*101; MUSIC.deg = 5; }
+  MUSIC.tense = musicDanger() ? TUNE_MUSIC.TENSE_EASE : Math.max(0, MUSIC.tense - dt);
+  const tense = MUSIC.tense > 0;
+  const now = AC.currentTime;
+  if(MUSIC.next < now) MUSIC.next = now + 0.05;
+  const spb = 60 / (place.bpm * (tense ? TUNE_MUSIC.TENSE_RATE : 1)) / 4;   // seconds per sixteenth
+  while(MUSIC.next < now + TUNE_MUSIC.LOOKAHEAD){
+    const t = MUSIC.next, st = MUSIC.step % 16, T0 = place.tonic;
+    // tanpura: Pa, Sa', Sa', Sa (low), one pluck per beat, always (also on the title and chapter cards)
+    if(st % 4 === 0){
+      const k = (MUSIC.tanpura++) % 4, f = [T0*0.75, T0, T0, T0*0.5][k];
+      mNote(f, t, 2.6, 'sawtooth', 0.030, 0.02);
+      mNote(f*2.003, t, 2.0, 'triangle', 0.012, 0.02);
+    }
+    if(playing){
+      // drums: x = low open stroke (thom), T = ringing high stroke (ta / nam), k = dry slap (ki)
+      const c = place.drum[st];
+      if(c === 'x'){ mNote(95, t, 0.32, 'sine', 0.20, 0.003, -38); mNoise(t, 0.05, 0.10, 180); }
+      if(c === 'T'){ mNote(T0*2, t, 0.28, 'triangle', 0.075, 0.002, -12); mNoise(t, 0.03, 0.08, 2600); }
+      if(c === 'k'){ mNoise(t, 0.035, tense ? 0.14 : 0.08, 3400); }
+      if(tense && c === '.'){ mNoise(t, 0.025, 0.06, 4200); }                 // danger fills every gap
+      if(tense && st % 8 === 4){ mNote(70, t, 0.4, 'sine', 0.16, 0.004, -25); } // and a deeper heartbeat
+      // flute: on eighths, sometimes; a random walk over the scale, two octaves from Sa
+      if(st % 2 === 0 && musicRand() < (tense ? place.flute*0.6 : place.flute)){
+        MUSIC.deg = Math.max(0, Math.min(10, MUSIC.deg + [-2,-1,-1,1,1,2,0][Math.floor(musicRand()*7)]));
+        const n = place.scale.length, semi = place.scale[MUSIC.deg % n] + 12*Math.floor(MUSIC.deg/n);
+        const f = T0*2*Math.pow(2, semi/12), len = spb*(st % 4 === 0 ? 4 : 2)*1.6;
+        const o = mNote(f, t, len, 'sine', 0.045, 0.06);
+        const lfo = AC.createOscillator(), lg = AC.createGain();               // gamaka: a gentle shake
+        lfo.frequency.value = 5.5; lg.gain.value = f*0.008; lfo.connect(lg); lg.connect(o.frequency);
+        lfo.start(t + 0.12); lfo.stop(t + len);
+        mNote(f*2, t, len*0.6, 'sine', 0.008, 0.06);
+      }
+    }
+    MUSIC.next += spb; MUSIC.step++;
+  }
+}
+function toggleMusic(){
+  MUSIC.on = !MUSIC.on;
+  const b = document.getElementById('musicBtn'); if(b) b.textContent = MUSIC.on ? 'Music: on (N)' : 'Music: off (N)';
+  if(musicGain) musicGain.gain.setTargetAtTime(MUSIC.on ? TUNE_MUSIC.VOL : 0, AC.currentTime, 0.1);
 }
 function tone(freq, dur, type='sine', vol=0.2, slide=0){
   if(!AC) return;
@@ -603,6 +691,7 @@ const sfx = {
   bounce: ()=> tone(220, .14, 'triangle', .1, 240),
   block: ()=> { noiseBurst(.06,.2,700); tone(180,.08,'square',.06,-40); },
   clink:()=> { tone(900,.07,'triangle',.07,-120); noiseBurst(.03,.10,2600); },      // a dull clink: guard, clash
+  land: (v)=> { const k = Math.min(1, (v - 650)/600); noiseBurst(.08 + .06*k, .14 + .16*k, 260); tone(90, .12, 'sine', .10 + .12*k, -35); },   // feet on stone, heavier from higher
   thud: ()=> { noiseBurst(.10,.32,320); tone(110,.14,'triangle',.16,-40); },       // cloth and body, low
   clang:()=> { tone(1320,.18,'triangle',.09,-60); tone(1980,.12,'sine',.06,-200); noiseBurst(.04,.15,3200); },   // metal
   grab: ()=> { noiseBurst(.12,.16,260); tone(140,.10,'triangle',.07,-30); },        // fiber creak and catch
@@ -1515,6 +1604,8 @@ function showInter(i){
   state = 'inter';
   showInterMap(i);
 }
+$('musicBtn').textContent = 'Music: on (N)';
+$('musicBtn').onclick = ()=> toggleMusic();
 $('startBtn').onclick = ()=>{
   audioInit();
   $('titleScreen').hidden = true;
@@ -1947,6 +2038,7 @@ addEventListener('keydown', e=>{
     paused ? resumeGame() : pauseGame(); e.preventDefault(); return;
   }
   if(state === 'play' && paused && (e.key === 'm' || e.key === 'M')){ openMap(); return; }
+  if(e.key === 'n' || e.key === 'N'){ toggleMusic(); return; }          // music on and off, anywhere
   if(state === 'play' && !paused && e.key === 'Enter'){   // ruling 32: a key press advances a line
     if(player.scene) player.scene.adv = true;
     else { const f = floats.find(f=>f.t > 0.3); if(f) f.t = 0.3; }
@@ -2425,6 +2517,7 @@ function movePlayer(dt){
   const feet0 = p.y;
   p.onGround = false; p.onPlank = false; p.onSlope = null; p.groundPl = null; p.inWater = false;
   p.y += p.vy*dt;
+  const vyIn = p.vy;                        // landing speed, for the landing sound
   for(const pl of plats){
     const [bx,by,bw,bh,,kind] = pl;
     if(kind === 'awning'){                  // §2a: landing on an awning bounces; no standing
@@ -2447,7 +2540,7 @@ function movePlayer(dt){
       if(p.vy > 0 || feet0 <= by + 0.5){
         p.y = by; p.vy = 0; p.onGround = true; p.jumps = 0; p.groundPl = pl;
         if(kind === 'wade'){ p.inWater = true; if(!wasGround) spawnRipple(p.x, p.y); }
-        else if(!wasGround) spawnDust(p.x, p.y, 5);
+        else if(!wasGround){ spawnDust(p.x, p.y, vyIn > 900 ? 12 : 5); if(vyIn > 650) sfx.land(vyIn); }
       } else if(p.vy < 0){ p.y = by+bh+p.h; p.vy = 0; }
     }
   }
@@ -4303,6 +4396,7 @@ let last = performance.now(), frameDt = 1/60;
 function frame(now){
   let dt = Math.min(0.033, (now-last)/1000);
   last = now;
+  musicUpdate(dt);
   if(paused){ requestAnimationFrame(frame); return; }   // the pause screen: the world holds still
   if(state === 'play' && hitstopT > 0){       // frozen on contact: draw, but do not advance the world
     hitstopT -= dt; hitstopFrame++; frameDt = 0;

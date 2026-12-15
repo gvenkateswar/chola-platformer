@@ -636,3 +636,17 @@ found kasu, detours, pennants and the pilot card seen on this device
 (`TUNE.KEEP_MAP`). The port's leaving line now shows on the next
 chapter card, since Onward leaves at once. All in-world panels are
 parchment; no scene was dark enough for the dark panel.
+
+## 2026-12-15, music (owner request, branch claude/project-thread-i6vg5n-music)
+
+### To game-designer and narrative-designer
+
+The game now has music made in code: a tanpura drone, a mridangam-like
+drum cycle and a sparse bamboo-flute line per place (Thanjavur on a
+Mohanam-like scale, Nagapattinam Hamsadhwani-like, Kadaram Hindolam-like).
+The scales are a flavor [invented], not a claim about music of 1010 to
+1025 CE; the historian may want to weigh in. The music speeds up and the
+drums thicken while a guard chases or a fighter is engaged. N, or the
+pause screen button, turns it off. A landing from high now thuds. The
+pause screen button label "Music: on (N)" is builder text, not from
+SCRIPT.md; please give it a line.
