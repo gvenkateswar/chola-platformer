@@ -636,3 +636,33 @@ found kasu, detours, pennants and the pilot card seen on this device
 (`TUNE.KEEP_MAP`). The port's leaving line now shows on the next
 chapter card, since Onward leaves at once. All in-world panels are
 parchment; no scene was dark enough for the dark panel.
+
+## 2026-12-15, dangerous guards (owner ruling, branch claude/project-thread-i6vg5n)
+
+Gaurav found the game boring and approved making guards a real danger
+("proceed as you see fit", 2026-12-15). This replaces Decision 8 in play.
+
+### To Gaurav
+
+Please record this as Decision 33 in `docs/DECISIONS.md` (your file):
+a guard who spots Ilamaran sprints faster than him for a short burst and
+catches him on touch; a catch costs one heart and sends him back to the
+last banner. He still never fights a Chola guard.
+
+### To game-designer
+
+DESIGN §3 "Seen" and "Caught" no longer match the build. New `TUNE`
+numbers: `SPRINT_WINDUP` 0.25 s (he stands after the shout),
+`SPRINT_SPEED` 470 px/s for `SPRINT_TIME` 1.1 s, then `CHASE_SPEED` 260.
+Caught: stopped in reach (as before), or in reach while he chases.
+Running past a guard's back is still safe until he sees you; then you
+have about 0.5 s head start. `CATCH_ON_TOUCH` and `CATCH_TO_BANNER` set
+to false restore the old rule. The four-second window and "two ways
+past" rules still hold; the run behind his back is now a real risk.
+
+### To tester
+
+`tests/smoke.js` bot now sneaks: it leaps a gate away from a guard ahead,
+waits out of sight while a guard faces it, follows behind his back
+without overtaking him on his floor, and waits at a gate if the guard in
+the target lane faces it. All three levels pass with 0 catches.

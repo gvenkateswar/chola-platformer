@@ -255,6 +255,14 @@ const TUNE = {
   SHOVE_VY:        -380,   // §3 Caught: vy -380 as built
   SCOLD_TIME:       1.5,   // §3 Caught: guard scolds, then resumes his patrol
   INVULN:           1.2,   // §3 Caught: invulnerable after a catch
+  // Dangerous guards (owner, 2026-12-15, replaces DECISIONS 8): a guard who spots you sprints, faster
+  // than you, for a short burst, and catches you on touch. A catch costs a heart and sends you back
+  // to the last banner. Escape by running away at once, leaping a gate, or climbing out of his band.
+  SPRINT_SPEED:     470,   // px/s during the burst; the hero runs 385
+  SPRINT_TIME:      1.1,   // s of burst after the shout, then CHASE_SPEED
+  SPRINT_WINDUP:   0.25,   // s he stands after the shout before the burst (time to turn and run)
+  CATCH_ON_TOUCH:  true,   // false restores DECISIONS 8 (caught only when stopped)
+  CATCH_TO_BANNER: true,   // a catch sends you back to the last banner (false: the old 200 px shove)
   GATE_LEAP:        0.5,   // §2 "The gate leap", DECISIONS 16: replaces the 0.5 s stand
   LEAP_ARC:          40,   // §2 "The gate leap": arc height, px
   POLE_UP:          160,   // §2a scaffold pole: climb up, px/s
@@ -2529,6 +2537,10 @@ function inReach(g){
   const gap = (p.x - g.x)*g.dir - g.w/2 - p.w/2;           // his front edge to the hero's near edge
   return gap <= TUNE.REACH && gap >= -(g.w + p.w);   // overlapping his body counts as in reach
 }
+function touching(g){                                     // bodies overlap, in the same lane and band
+  const p = player;
+  return g.lane === p.lane && Math.abs(p.y - g.y) <= TUNE.SIGHT_BAND && Math.abs(p.x - g.x) < (g.w + p.w)/2;
+}
 function heroStopped(){
   const p = player;
   // hanging still builds stillT (§2a); a gate leap is a stand, a marked-rope swing is moving
@@ -2547,6 +2559,7 @@ function catchHero(g){
     deaths++; startBackToBanner(true);
     return;
   }
+  if(TUNE.CATCH_TO_BANNER){ p.vx = 0; startBackToBanner(false); return; }   // marched back to the banner
   p.shoveDir = g.dir; p.shoveLeft = TUNE.SHOVE_DIST;      // away from him: back the way he came
   p.vy = TUNE.SHOVE_VY; p.onGround = false;
 }
@@ -2741,7 +2754,11 @@ function updateGuards(dt){
         g.mode = 'look'; g.modeT = TUNE.LOOK_TIME; g.seeT = 0;
       } else {
         if(Math.abs(dx) > 4) g.dir = Math.sign(dx);
-        speed = Math.abs(dx) > 4 && !blockAhead(g) ? TUNE.CHASE_SPEED : 0;
+        // the shout, a short wind-up, then a burst faster than the hero, then the old chase speed
+        const chaseV = g.chaseT < TUNE.SPRINT_WINDUP ? 0
+                     : g.chaseT < TUNE.SPRINT_WINDUP + TUNE.SPRINT_TIME ? TUNE.SPRINT_SPEED : TUNE.CHASE_SPEED;
+        speed = Math.abs(dx) > 4 && !blockAhead(g) ? chaseV : 0;
+        if(speed === TUNE.SPRINT_SPEED && Math.random() < dt*20) spawnDust(g.x - g.dir*10, g.y, 1);
         g.x = clamp(g.x + g.dir*speed*dt, g.x1 - TUNE.CHASE_LEASH, g.x2 + TUNE.CHASE_LEASH);
       }
     }
@@ -2758,8 +2775,10 @@ function updateGuards(dt){
       } else g.seeT = 0;
     }
 
-    // caught only when stopped inside his reach; a moving hero is never caught (DECISIONS 8)
-    if(g.mode !== 'scold' && p.hurtT <= 0 && inReach(g) && heroStopped()) catchHero(g);
+    // caught when stopped inside his reach (DECISIONS 8), and now also on touch while he chases,
+    // or by running into him (owner, 2026-12-15)
+    if(g.mode !== 'scold' && p.hurtT <= 0 && !p.fadeT && inReach(g) &&
+       (heroStopped() || (TUNE.CATCH_ON_TOUCH && (g.mode === 'chase' || touching(g))))) catchHero(g);
   }
 }
 
