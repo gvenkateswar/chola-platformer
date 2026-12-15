@@ -636,3 +636,22 @@ found kasu, detours, pennants and the pilot card seen on this device
 (`TUNE.KEEP_MAP`). The port's leaving line now shows on the next
 chapter card, since Onward leaves at once. All in-world panels are
 parchment; no scene was dark enough for the dark panel.
+
+## 2026-12-15, moving hazards (owner request, branch claude/project-thread-i6vg5n-hazards)
+
+### To game-designer and level-designer
+
+Two new level fields, not yet in DESIGN.md or the LEVEL docs:
+- `drops: [x, lane, period s, phase s, kind]`: a stone ('stone', level 1
+  scaffold) or cargo ('crate', level 2 cranes) falls from a beam 520 px
+  above the floor on a cycle. It warns for 0.8 s first (grit trickles, the
+  basket shakes, a shadow grows, a creak). A hit costs one heart and knocks
+  Ilamaran 150 px back; the third heart sends him to the banner as usual.
+- `crumbles: [x, y, lane]`: a plank or ledge that gives way 0.9 s after he
+  lands on it and is back 3 s later. A full-speed run crosses 300 px in
+  0.8 s, so it punishes stopping, never running.
+
+Placed: level 1 stones at 6380, 6560, 6700, 7880 and the middle plank over
+guard 5 (7540, y 240) crumbles; level 2 crates at 7480, 7700, 10220,
+10400, 11200, 11420, 11640. All numbers are in `TUNE` (DROP_*, CRUMBLE_*,
+HAZARD_KNOCK) and the level objects. Please fold them into the level docs.
