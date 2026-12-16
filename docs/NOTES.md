@@ -670,3 +670,16 @@ Two title-screen strings were changed by the builder to match, and need
 your wording: "Your sword cuts stone and cargo, never a man of Chola."
 and "sword: smash falling stones and cargo". The level 1 and 2 sheath
 lines and the handover may also need a look.
+
+### Update, same day: the sword is a pickup (Gaurav's choice)
+
+Gaurav: "I'd prefer to find the sword or acquire it at some point in level
+1 ... if I meet an enemy and don't attack him properly I lose the sword and
+have to try punching but it's harder and doesn't always save me." Built:
+no handover of the sword; sword stands (`swords: [x, y, lane]`) by banners
+in every level; any hit (a catch, a falling stone, a fighter's blow)
+knocks it away; without it J/X is a punch (reach 30 px, half damage, stops
+a fighter's attack only half the time, cannot parry or smash stones). The
+sword carries over between levels. Handover lines, the three sword lines
+and the title strings are builder text for the narrative designer.
+Chola guards still cannot be hit (Decision 3).
