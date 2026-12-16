@@ -655,3 +655,18 @@ Placed: level 1 stones at 6380, 6560, 6700, 7880 and the middle plank over
 guard 5 (7540, y 240) crumbles; level 2 crates at 7480, 7700, 10220,
 10400, 11200, 11420, 11640. All numbers are in `TUNE` (DROP_*, CRUMBLE_*,
 HAZARD_KNOCK) and the level objects. Please fold them into the level docs.
+
+## 2026-12-16, the sword swings from level 1 (owner feedback, branch claude/project-thread-i6vg5n-sword)
+
+Gaurav played the combined build and could not use the sword in levels 1
+and 2. This branch lets it swing from level 1 (`TUNE.SWORD_USE_LEVEL` 0;
+set it to 2 to restore the old rule). It still never touches a Chola
+guard (Decision 3 holds). A well-timed cut smashes a falling stone or
+crate in the air. Pending Gaurav's pick on the decision card.
+
+### To narrative-designer
+
+Two title-screen strings were changed by the builder to match, and need
+your wording: "Your sword cuts stone and cargo, never a man of Chola."
+and "sword: smash falling stones and cargo". The level 1 and 2 sheath
+lines and the handover may also need a look.

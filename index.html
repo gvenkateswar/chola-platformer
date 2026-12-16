@@ -138,12 +138,12 @@
     <div class="rule"></div>
     <p class="story">You are <b>Ilamaran</b>. Nobody will write your name on a wall. Run, climb, and
     cross between the near and far paths of the painting at the lamplit gates.
-    The sword stays in its scabbard until Kadaram.</p>
+    Your sword cuts stone and cargo, never a man of Chola.</p>
     <div class="keys">
       <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move</span>
       <span><kbd>Space</kbd>/<kbd>W</kbd> jump · wall-jump · double-jump</span>
       <span><kbd>↑</kbd><kbd>↓</kbd> cross planes at the lamplit gates</span>
-      <span><kbd>J</kbd>/<kbd>X</kbd> sword, sheathed until Kadaram</span>
+      <span><kbd>J</kbd>/<kbd>X</kbd> sword: smash falling stones and cargo</span>
     </div>
     <button class="btn" id="startBtn">Begin the voyage</button>
     <button class="btn btn2" data-map>Voyage map</button>
@@ -435,7 +435,8 @@ const TUNE = {
   GRADE_NEAR_DIM:   -40,   // ASSETS.md "Color grade for the builder": palFront dimPal (was -22)
   GRADE_FAR_LIFT:    16,   // ASSETS.md "Color grade for the builder": palBack dimPal (was +10)
   FALL_DAMAGE:        1,   // §5: a fall costs one heart (was 2)
-  SWORD_FROM_LEVEL:   2,   // §2, DECISIONS 3: attack inert in levels 1 and 2 (indices 0, 1)
+  SWORD_FROM_LEVEL:   2,   // §2, DECISIONS 3: Kadaram dress and story from this level (index 2)
+  SWORD_USE_LEVEL:    0,   // owner, 2026-12-16: the sword swings from level 1; it cuts things, never a Chola guard
 };
 const INK = '#1E1610';
 const CRIMSON = '#B5342A';  // ASSETS.md style sheet: the only red, and it means Chola (DECISIONS 17)     // §3, §4 violence rule: every hit is black ink, never crimson
@@ -1502,7 +1503,7 @@ function loadLevel(i){
   player.leap = null; player.climb = null; player.scene = null; player.fadeT = 0;
   player.pushT = 0; player.dropT = 0; player.sheathT = 0;
   player.hasSword = !(level.npc && !level.npc.given);
-  $('tA').style.opacity = levelIdx < TUNE.SWORD_FROM_LEVEL ? '0.35' : '1';   // §2: ⚔ dimmed, never hidden
+  $('tA').style.opacity = levelIdx < TUNE.SWORD_USE_LEVEL ? '0.35' : '1';   // §2: ⚔ dimmed, never hidden
   totalCoins += level.coins.length;
   particles = []; floats = [];
   // perched birds on middle-lane platform tops
@@ -2304,7 +2305,7 @@ function movePlayer(dt){
   }
 
   // attack: a sword that waits in levels 1 and 2 (§2 "The sheathed sword", DECISIONS 3, 10)
-  if(attackQueued > 0 && levelIdx < TUNE.SWORD_FROM_LEVEL){
+  if(attackQueued > 0 && levelIdx < TUNE.SWORD_USE_LEVEL){
     attackQueued = 0;
     if(p.hasSword && p.sheathT <= 0){
       p.sheathT = TUNE.SHEATH_PUSH; sfx.click();
@@ -2821,6 +2822,18 @@ function updateHazards(dt){
       if(d.t >= d.period){ d.state = 'fall'; d.y = d.floor - TUNE.DROP_HIGH; d.vy = 0; }
     } else if(d.state === 'fall'){
       d.vy += TUNE.DROP_GRAV*dt; d.y += d.vy*dt;
+      // owner, 2026-12-16: a well-timed cut smashes a falling stone or crate in the air
+      const cutU = TUNE.CUT_TIME - p.attackT, ahead = (d.x - p.x)*p.face;
+      if(p.attackT > 0 && cutU >= TUNE.CUT_ACTIVE_START && cutU <= TUNE.CUT_ACTIVE_END + 0.04 && p.lane === d.lane &&
+         ahead > -TUNE.DROP_W/2 && ahead < TUNE.FIGHT_CUT_REACH + TUNE.DROP_W/2 + 10 &&
+         d.y > p.y - p.h - 70 && d.y - TUNE.DROP_W < p.y){
+        sfx.clang(); spawnSparks(d.x, d.y - TUNE.DROP_W/2, d.lane, p.face); startHitstop(TUNE.HITSTOP_HIT, null);
+        for(let i=0;i<16;i++) particles.push({x:d.x + (Math.random()*40-20), y:d.y - Math.random()*TUNE.DROP_W, vx:p.face*(80+Math.random()*220), vy:-Math.random()*260,
+          t:.7+Math.random()*.4, r:3+Math.random()*4, c: d.kind === 'crate' ? 'rgba(122,90,54,' : 'rgba(140,123,98,', grav:900, lane:d.lane});
+        window.__smashes = (window.__smashes || 0) + 1;    // read by tests
+        d.state = 'wait'; d.t = 0;
+        continue;
+      }
       if(p.lane === d.lane && Math.abs(p.x - d.x) < (TUNE.DROP_W + p.w)/2 && d.y > p.y - p.h && d.y - TUNE.DROP_W < p.y) hazardHit(d.x);
       if(d.y >= d.floor){
         d.y = d.floor; d.state = 'rest'; d.restT = TUNE.DROP_REST;
@@ -3561,7 +3574,7 @@ function drawRope(o){                        // §2a hauling rope from a beam, o
 }
 function drawSwordGlyph(x, y){               // §2 sign 2: an ink sword after the hearts, a sign, never a count
   if(!player.hasSword) return;
-  const drawn = levelIdx >= TUNE.SWORD_FROM_LEVEL && level.swordDrawn;
+  const drawn = levelIdx >= TUNE.SWORD_USE_LEVEL && level.swordDrawn;
   const pulse = player.sheathT > 0 ? 1 + 0.35*Math.sin((player.sheathT/TUNE.SHEATH_PUSH)*Math.PI) : 1;
   ctx.save(); ctx.translate(x, y); ctx.rotate(-0.75); ctx.scale(pulse, pulse);
   ctx.fillStyle = '#C99A3F'; ctx.fillRect(-2, -14, 4, 8);           // grip
@@ -3783,7 +3796,7 @@ function bladeAt(u){
   return [w(loc(len)), w(loc(len*0.45))];
 }
 function drawSmear(){
-  const p = player; if(p.attackT <= 0 || levelIdx < TUNE.SWORD_FROM_LEVEL) return;
+  const p = player; if(p.attackT <= 0 || levelIdx < TUNE.SWORD_USE_LEVEL) return;
   const K = TUNE.CUT_KEYS, u = TUNE.CUT_TIME - p.attackT;
   const u1 = Math.min(u, K[3][0]), u0 = Math.max(K[1][0], u1 - 0.06);
   if(u1 - u0 < 0.004) return;
