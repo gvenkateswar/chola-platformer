@@ -655,3 +655,81 @@ Placed: level 1 stones at 6380, 6560, 6700, 7880 and the middle plank over
 guard 5 (7540, y 240) crumbles; level 2 crates at 7480, 7700, 10220,
 10400, 11200, 11420, 11640. All numbers are in `TUNE` (DROP_*, CRUMBLE_*,
 HAZARD_KNOCK) and the level objects. Please fold them into the level docs.
+
+## 2026-12-16, the sword swings from level 1 (owner feedback, branch claude/project-thread-i6vg5n-sword)
+
+Gaurav played the combined build and could not use the sword in levels 1
+and 2. This branch lets it swing from level 1 (`TUNE.SWORD_USE_LEVEL` 0;
+set it to 2 to restore the old rule). It still never touches a Chola
+guard (Decision 3 holds). A well-timed cut smashes a falling stone or
+crate in the air. Pending Gaurav's pick on the decision card.
+
+### To narrative-designer
+
+Two title-screen strings were changed by the builder to match, and need
+your wording: "Your sword cuts stone and cargo, never a man of Chola."
+and "sword: smash falling stones and cargo". The level 1 and 2 sheath
+lines and the handover may also need a look.
+
+### Update, same day: the sword is a pickup (Gaurav's choice)
+
+Gaurav: "I'd prefer to find the sword or acquire it at some point in level
+1 ... if I meet an enemy and don't attack him properly I lose the sword and
+have to try punching but it's harder and doesn't always save me." Built:
+no handover of the sword; sword stands (`swords: [x, y, lane]`) by banners
+in every level; any hit (a catch, a falling stone, a fighter's blow)
+knocks it away; without it J/X is a punch (reach 30 px, half damage, stops
+a fighter's attack only half the time, cannot parry or smash stones). The
+sword carries over between levels. Handover lines, the three sword lines
+and the title strings are builder text for the narrative designer.
+Chola guards still cannot be hit (Decision 3).
+## 2026-12-15, dangerous guards (owner ruling, branch claude/project-thread-i6vg5n)
+
+Gaurav found the game boring and approved making guards a real danger
+("proceed as you see fit", 2026-12-15). This replaces Decision 8 in play.
+
+### To Gaurav
+
+Please record this as Decision 33 in `docs/DECISIONS.md` (your file):
+a guard who spots Ilamaran sprints faster than him for a short burst and
+catches him on touch; a catch costs one heart and sends him back to the
+last banner. He still never fights a Chola guard.
+
+### To game-designer
+
+DESIGN §3 "Seen" and "Caught" no longer match the build. New `TUNE`
+numbers: `SPRINT_WINDUP` 0.25 s (he stands after the shout),
+`SPRINT_SPEED` 470 px/s for `SPRINT_TIME` 1.1 s, then `CHASE_SPEED` 260.
+Caught: stopped in reach (as before), or in reach while he chases.
+Running past a guard's back is still safe until he sees you; then you
+have about 0.5 s head start. `CATCH_ON_TOUCH` and `CATCH_TO_BANNER` set
+to false restore the old rule. The four-second window and "two ways
+past" rules still hold; the run behind his back is now a real risk.
+
+### To tester
+
+`tests/smoke.js` bot now sneaks: it leaps a gate away from a guard ahead,
+waits out of sight while a guard faces it, follows behind his back
+without overtaking him on his floor, and waits at a gate if the guard in
+the target lane faces it. All three levels pass with 0 catches.
+
+## 2026-12-17, guards can be fought (owner feedback, branch claude/project-thread-i6vg5n-sword)
+
+Gaurav: "With the sword I'm not able to fight the guards, it's useless."
+Chola guards now take hits: two sword cuts or four punches knock one out
+(he tips over with ink stars and fades; no blood, black ink only). A cut
+makes him reel for 0.55 s; a punch only sometimes. A stunned guard cannot
+catch. `TUNE.GUARD_FIGHT` false restores Decision 3 as written.
+
+### To Gaurav
+
+This changes Decision 3 ("Ilamaran does not kill Chola people"). As built,
+guards are knocked out, never killed. Please record it as a decision, and
+say if you want a different framing (for example, guards as rival or
+corrupt men rather than his own side).
+
+### To narrative-designer
+
+The handover's last line is now builder text: "There are stands all the
+way to the sea. Use the flat if a guard bars your road." The guard's "Oof!"
+on a knockout is builder text too.
