@@ -712,3 +712,24 @@ past" rules still hold; the run behind his back is now a real risk.
 waits out of sight while a guard faces it, follows behind his back
 without overtaking him on his floor, and waits at a gate if the guard in
 the target lane faces it. All three levels pass with 0 catches.
+
+## 2026-12-17, guards can be fought (owner feedback, branch claude/project-thread-i6vg5n-sword)
+
+Gaurav: "With the sword I'm not able to fight the guards, it's useless."
+Chola guards now take hits: two sword cuts or four punches knock one out
+(he tips over with ink stars and fades; no blood, black ink only). A cut
+makes him reel for 0.55 s; a punch only sometimes. A stunned guard cannot
+catch. `TUNE.GUARD_FIGHT` false restores Decision 3 as written.
+
+### To Gaurav
+
+This changes Decision 3 ("Ilamaran does not kill Chola people"). As built,
+guards are knocked out, never killed. Please record it as a decision, and
+say if you want a different framing (for example, guards as rival or
+corrupt men rather than his own side).
+
+### To narrative-designer
+
+The handover's last line is now builder text: "There are stands all the
+way to the sea. Use the flat if a guard bars your road." The guard's "Oof!"
+on a knockout is builder text too.
