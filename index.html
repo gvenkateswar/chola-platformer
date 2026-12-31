@@ -170,6 +170,9 @@
     <h1 style="font-size:clamp(30px,5vw,58px)">The Sea Belongs<small style="letter-spacing:.2em">to the Tiger</small></h1>
     <div class="rule"></div>
     <p class="story crew" id="endCrew" data-who="Ilamaran" hidden></p>
+    <p class="story said" data-who="Ilamaran">I stood on the gate step until the fires burned down. Nobody passed me.
+    The king of Kadaram went aboard our ships a prisoner. I did not see my father again.
+    The sea belongs to the tiger. My father belongs to this shore.</p>
     <p class="story">Rajendra Chola's fleet crossed the Bay of Bengal and broke the power of
     Srivijaya — the only great overseas naval expedition in Indian history. Trade with Song
     China flowed free, and Tamil merchant guilds rose across Southeast Asia.</p>
@@ -450,6 +453,8 @@ const TUNE = {
   // The sword as a pickup (owner, 2026-12-16): found on a stand in level 1, knocked out of his hand by any
   // hit (a catch, a stone, a fighter's blow), and found again on the next stand. Without it he punches.
   SWORD_LOSE_ON_HIT: true, // false: a hit never takes the sword
+  // Story (owner, 2026-12-30: "more heart and drive and history"; "enjoyable for an adult or high schooler")
+  RACE_TIME:         12,   // s, level 2: from the last banner to the last ship
   // New moves (owner, 2026-12-30: "better game play, like in the newer Prince of Persia games")
   DASH_SPEED:       780,   // px/s; the hero runs 385
   DASH_TIME:       0.17,   // s; about 130 px. Nothing can hit him during it, and it passes through a fighter
@@ -481,11 +486,66 @@ const SHEATH_LINES = [                       // attack in levels 1 and 2, blade 
   'Back in the sheath. Not among our own.',
   'Back in the sheath. Not before the far shore.',
 ];
-const HANDOVER_LINES = [                     // section 3, "The handover"
-  ['Adittan', 'Your father\'s sword waits on a stand by the second banner. Go and take it.'],
-  ['Ilamaran', 'And if I drop it?'],
-  ['Adittan', 'There are stands all the way to the sea. Use the flat if a guard bars your road.'],
+// Story text below is builder text from the approved story draft (owner, 2026-12-30), for the narrative designer.
+const HANDOVER_LINES = [
+  ['Adittan', 'Fifteen years I sailed with your father. Then one night the sea off Kadaram kept him.'],
+  ['Adittan', 'His sword hangs on a stand by the second banner. The fleet takes on men at dawn.'],
+  ['Ilamaran', 'He is not dead. He taught me the stars that lead there. I will go and look.'],
+  ['Adittan', 'Velan would not want you at sea. But he would want you to have the sword. Go.'],
 ];
+const STORY = {
+  l1: {
+    says: [[1750, 'Ilamaran', 'Father said the sea road east starts under the Tiruvadirai star. I still know it.']],
+    sword: [['Kari', 'That blade belonged to a dead man. Put it back, village boy.'],
+            ['Ilamaran', 'He is not dead. And it is mine.'],
+            ['Kari', 'Then carry it to the east gate. My father commands the guard there. I will take it from you myself.']],
+    duel: [['Kari', 'You got this far. The prince\'s officer is watching, so I will make this quick.'],
+           ['Ilamaran', 'You talk like a man who has only fought his father\'s servants.']],
+    beat: [['Officer', 'Enough. I have seen what I need. Both of you. The fleet. Dawn.'],
+           ['Kari', 'This is not finished.']],
+  },
+  l2: {
+    open: [['Suri', 'Fifteen years in the fleet, and you still say my town\'s name like a man chewing a stone.'],
+           ['Ilamaran', 'Kadaram. Say it again and I will get it right.'],
+           ['Suri', 'Listen first. My brother\'s boat came in. A Tamil pilot lives in our town. He reads the stars for the fishing boats.'],
+           ['Suri', 'He has a scar through his eyebrow. He hums when he works.'],
+           ['Ilamaran', 'I know that hum.']],
+    order: [['Suri', 'You hear the drums. They say the fleet sails against Kadaram. Against my father\'s house.'],
+            ['Ilamaran', 'I do not choose where the fleet goes. I am one sword in it.'],
+            ['Suri', 'Then be one sword that knows a name there. Take this. Show it at the house with the fish mark.'],
+            ['Suri', 'And if you find your pilot, remember who kept him alive.']],
+    race: [['Kari', 'Last ship is casting off! Fifteen years and you are still slow, village boy!']],
+    late: 'The ship is leaving. Again, faster.',
+  },
+  l3: {
+    beach: [['Adittan', 'No. Leave it. I have seen this wound on other men.'],
+            ['Ilamaran', 'I will carry you to the boats.'],
+            ['Adittan', 'You will not. Go and find him. Tell him I kept the sword oiled.'],
+            ['Ilamaran', 'Adittan.'],
+            ['Ilamaran', 'He raised me. I cannot even bury him.']],
+    village: [['Ilamaran', 'I carry this. From Suri, in Nagapattinam. I look for the Tamil pilot.'],
+              ['Old fisherman', 'My daughter\'s mark. So she lives. Then pass, and keep your sword off my sons.'],
+              ['Old fisherman', 'The pilot is at the gate with our men. He could have hidden. He would not.']],
+    villageNoCharm: [['Old fisherman', 'Another one from the ships. Take what you came for and go.'],
+                     ['Ilamaran', 'I came for one man. A Tamil pilot.'],
+                     ['Old fisherman', 'At the gate. With our men. You will have to kill him to pass.']],
+    kari: [['Kari', 'Village boy! This one will not fall, and I am out of breath!'],
+           ['Ilamaran', 'Stay down. He is mine.']],
+    kariAfter: [['Kari', 'I wanted the prince to see me fight. He is on a ship. He sees smoke.'],
+                ['Kari', 'Half of these men were hauling nets yesterday.'],
+                ['Ilamaran', 'Hold this gate. Let no one from our side through to the houses.'],
+                ['Kari', 'For once I will do as you say.']],
+    last: [['Ilamaran', 'One man left. His face is covered. He stands the way I was taught to stand.']],
+    end: [['Ilamaran', 'That hum. Father?'],
+          ['Velan', 'Ilamaran. You stand like your mother. And you carry my sword.'],
+          ['Ilamaran', 'Adittan died on the beach this morning. He kept it oiled for you. Come home.'],
+          ['Velan', 'Home is behind this gate. A wife. A girl of nine. Your ships are burning her harbor.'],
+          ['Ilamaran', 'They are not my ships.'],
+          ['Velan', 'You came in them.'],
+          ['Ilamaran', 'Then go to her. I will stand on this step until the fleet has passed.']],
+  },
+};
+const LINE_MUST_BEAT = 'He will not let me by. I have to beat him.';
 const LINE_BACK_TO_BANNER = 'Back to the banner.';
 const LINE_SWORD_FOUND = 'Father\'s sword. It sits right in the hand.';   // builder text, owner 2026-12-16: for the narrative designer
 const LINE_SWORD_AGAIN = 'A blade again.';
@@ -547,7 +607,7 @@ function loadMap(){
 }
 loadMap();
 // a new voyage empties the purse and the goods; the map keeps what was found only when KEEP_MAP is on
-function resetRun(){ RUN.purse = 0; RUN.goods = {}; RUN.firstNamed = false; RUN.legs = 0; RUN.legsShown = 0; RUN.incise = {};
+function resetRun(){ RUN.charm = false; RUN.purse = 0; RUN.goods = {}; RUN.firstNamed = false; RUN.legs = 0; RUN.legsShown = 0; RUN.incise = {};
   if(!TUNE.KEEP_MAP){ RUN.found = {}; RUN.pennants = {}; RUN.detours = {}; RUN.pilotSeen = false; } }
 const IS_TOUCH = 'ontouchstart' in window;
 
@@ -1143,9 +1203,10 @@ function buildLevel1(){
     date:'1010 CE · the 25th year of Rajaraja',
     story:'The stone is new. They say the king gave a copper pot plated in gold for '+
           'the top of the tower today, and I believe it; it burns from the far side '+
-          'of the paddy. I am to join the muster of Rajendra, the king\'s son and '+
-          'general, past the two east gateways. The gate guards want no village boy '+
-          'inside the enclosure. I will cross it anyway.',
+          'of the paddy. My father was a ship\'s pilot. He sailed east to Kadaram '+
+          'when I was small and did not come back. His sword hangs in a guard post '+
+          'inside the enclosure, and the fleet of Rajendra, the king\'s son, takes '+
+          'on men at dawn past the two east gateways. I want both.',
     platforms:[
       [-80,620,5640,240,1,'stone'],[780,420,240,200,1,'stone'],[1700,280,170,24,1,'stone'],[2170,200,180,420,1,'stone'],
       [1180,290,260,34,1,'wood'],[2640,492,1460,26,0,'stone'],[3440,440,90,290,1,'stone'],[3620,360,90,370,1,'stone'],
@@ -1160,6 +1221,7 @@ function buildLevel1(){
     guards:[
       [2860,3260,620,1],[3660,4060,492,0],[4480,4880,620,1],
       [5600,6000,514,0],[7360,7760,620,1],[7400,7800,656,2],
+      [8850,8850,620,1,'fighter','stand',{name:'Kari', look:'kari', hp:5, teleK:0.8, mustBeat:true, beat:STORY.l1.beat}],
     ],
     links:[
       [2640,120,0,1],[3300,120,0,1],[4320,60,1,2],[4970,60,1,2],[5420,120,0,1],[5450,60,1,2],
@@ -1168,6 +1230,10 @@ function buildLevel1(){
     checkpoints:[[1050,620],[2400,620],[3860,280],[5340,620],[6840,620],[8260,620]],
     swords:[[2440,620,1],[5380,620,1],[8300,620,1]],   // sword stands (owner, 2026-12-16): the first one is where he finds it
     cpLines:{2:'The tower. I did not know stone went that high.'},
+    actors:[{name:'Kari', x:2560, y:620, lane:1, look:'kari', hidden:true}],
+    scenes:[{x:STORY.l1.says[0][0], say:STORY.l1.says[0]},
+            {on:'sword', lines:STORY.l1.sword, show:'Kari', hideAfter:'Kari'},
+            {x:8420, lines:STORY.l1.duel}],
     hints:[hint(500,560,'Stone on rollers. Lean into it to push.'),
            hint(880,370,'Copper up the scaffold. Somebody went this way.'),
            hint(1100,560,'A scaffold pole. Hold ↑ to climb.'),
@@ -1204,12 +1270,12 @@ function buildLevel2(){
   return {
     name:'Nagapattinam', chapter:'Chapter II', width:12200, killY:760,
     date:'1025 CE · the sailing season',
-    story:'Fifteen years a sevagan and I have never seen so many hulls. Stitched '+
-          'planks, coir cord, no iron anywhere. Pearls, cloth and rice go aboard. The '+
-          'tall brick tower over the warehouses is a monastery the kings of Srivijaya '+
-          'paid for, with our old king\'s leave. Now we sail against Srivijaya. The '+
-          'dock guards hold soldiers back until the cargo is in. My ship is at the '+
-          'far end.',
+    story:'Fifteen years a soldier of the fleet, and no ship of ours has gone as '+
+          'far as Kadaram. I have asked every pilot on this quay about my father. '+
+          'The tall brick tower over the warehouses is a monastery the kings of '+
+          'Srivijaya paid for, with our old king\'s leave. Suri sells lamps at its '+
+          'wall. She is from Kadaram, and she is the only one who does not laugh '+
+          'when I ask. Now the drums say we sail. My ship is at the far end.',
     platforms:[
       [-80,620,6520,240,1,'stone'],[720,360,320,260,1,'stone'],[1400,320,300,300,1,'stone'],[2100,420,360,200,1,'stone'],
       [2960,440,640,180,1,'wood'],[3600,-400,600,1020,1,'stone'],[3700,200,420,26,0,'wood'],[4120,320,300,26,0,'wood'],
@@ -1235,6 +1301,10 @@ function buildLevel2(){
     checkpoints:[[1100,620],[2300,420],[3400,440],[4780,620],[6200,620],[7590,620],[8900,430],[10040,430]],
     swords:[[1140,620,1],[4820,620,1],[7630,620,1],[10080,430,1]],
     cpLines:{3:'A foreign king\'s house of monks. Nobody minds it.'},
+    actors:[{name:'Suri', x:300, y:620, lane:1, look:'suri'}, {name:'Suri', x:5060, y:620, lane:1, look:'suri', id:'suri2'}],
+    scenes:[{x:150, lines:STORY.l2.open},
+            {x:4930, lines:STORY.l2.order, spk:'suri2', give:'charm'},
+            {x:10110, say:STORY.l2.race[0], race:true}],
     hints:[hint(560,500,'Undyed cloth, stretched tight. Land on it.'),
            hint(1240,520,'Hold the jump as you land. Higher.'),
            hint(1860,560,'A bale of cloth. Push it to the dock.'),
@@ -1277,9 +1347,10 @@ function buildLevel3(){
     date:'1025 CE · the Kadaram shore',
     story:'Rain. The river is flat and brown and the houses stand in it on legs. One '+
           'mountain behind, in cloud. They say the king of Kadaram keeps elephants '+
-          'and a gate of jewels. The gate is ahead of us. The elephants I will not '+
-          'see. The men in front of that gate know this ground. I have carried this '+
-          'sword fifteen years without drawing it on a man.',
+          'and a gate of jewels. Somewhere behind that gate a Tamil pilot hums over '+
+          'his work. I have crossed the sea to find him, in the ships that came to '+
+          'break his town. Adittan took an arrow in the surf. I have Suri\'s charm '+
+          'and my father\'s sword.',
     platforms:[
       [-80,620,680,240,1,'sand'],[1500,480,400,280,1,'mud'],[2840,480,360,280,1,'mud'],[3200,-400,900,1160,1,'roots'],
       [3260,480,240,26,0,'wood'],[4140,480,300,26,0,'wood'],[4100,620,3900,240,1,'stone'],[5000,536,960,26,0,'wood'],
@@ -1297,7 +1368,8 @@ function buildLevel3(){
     sways:[[3580,480,200,0,0],[3860,480,200,0,1],[7320,480,200,0,0],[8680,420,160,1,0],[10960,440,140,1,0]],
     guards:[
       [5340,5740,620,1,'fighter',null,{'pattern':'gold','teach':'gold'}],[6800,7200,620,1,'fighter',null,{'teach':'seal'}],[6760,7160,480,0,'fighter'],
-      [9220,9620,420,1,'fighter'],[11850,11850,620,1,'fighter','stand'],[12850,12850,620,1,'shield','stand'],
+      [9220,9620,420,1,'fighter'],[11850,11850,620,1,'fighter','stand'],[12850,12850,620,1,'shield','stand',{beat:STORY.l3.kariAfter}],
+      [13140,13140,620,1,'fighter','stand',{name:'Defender', look:'velan', hp:8, teleK:0.75, mustBeat:true, beat:STORY.l3.end, stays:true, ends:true}],
     ],
     links:[
       [4260,120,0,1],[5000,120,0,1],[5800,120,0,1],[6500,120,0,1],[7640,120,0,1],
@@ -1305,6 +1377,12 @@ function buildLevel3(){
     checkpoints:[[1700,480],[3190,480],[4690,620],[6190,620],[7350,524],[8520,420],[9800,320],[11250,620],[12350,620]],
     swords:[[1740,480,1],[4730,620,1],[7390,524,1],[9840,320,1],[11290,620,1]],
     cpLines:{6:'A wall of timber. Men in front. No way round.'},
+    actors:[{name:'Adittan', x:230, y:620, lane:1, look:'adittan'}, {name:'Old fisherman', x:4520, y:620, lane:1, look:'elder'},
+            {name:'Kari', x:12640, y:620, lane:1, look:'kari', down:true}],
+    scenes:[{x:110, lines:STORY.l3.beach},
+            {x:4390, lines:STORY.l3.village, alt:STORY.l3.villageNoCharm, need:'charm'},
+            {x:12440, lines:STORY.l3.kari},
+            {x:12960, say:STORY.l3.last[0]}],
     hints:[hint(640,560,'Vines over the water. Let go on the forward swing.'),
            hint(1960,420,'Mud. Lean back to slow down.'),
            hint(3040,420,'A ring on the vine. Grab it, then ↑.'),
@@ -1410,7 +1488,9 @@ function makeGuard(g){
   return {x: stand ? g[0] : g[0]+30, x1:g[0], x2:g[1], y:g[2], lane:g[3]??1, dir: stand ? -1 : 1, dead:false, w:26, h:54,
           phase:hash(g[0])*6, mode: stand ? 'stand' : 'patrol', modeT:0, seeT:0, chaseT:0, outBandT:0,
           type, stand, hp:(g[4] || 'guard') === 'guard' ? TUNE.GUARD_HP : TUNE.FIGHT_HP, atk:null, atkT:0, hitT:0, kneelT:0, cutBy:-1, puffT:0,
-          chola, atkIdx:0, atkKind:'thrust', pattern:(g[6]&&g[6].pattern)||'full', teach:(g[6]&&g[6].teach)||null};
+          chola, atkIdx:0, atkKind:'thrust', pattern:(g[6]&&g[6].pattern)||'full', teach:(g[6]&&g[6].teach)||null,
+          ...(g[6] && g[6].hp ? {hp:g[6].hp} : {}), name:(g[6]&&g[6].name)||null, look:(g[6]&&g[6].look)||null, teleK:(g[6]&&g[6].teleK)||1,
+          mustBeat:!!(g[6]&&g[6].mustBeat), beat:(g[6]&&g[6].beat)||null, stays:!!(g[6]&&g[6].stays), ends:!!(g[6]&&g[6].ends)};
 }
 
 function topAt(ln, cx){
@@ -2278,9 +2358,11 @@ function baleStop(b, nx){
 // only within his band (a vine or a high walk passes him). Chola guards never block (§3).
 function fighterBlock(x0){
   const p = player;
-  if(p.dashT > 0) return;                                  // a dash slips past a fighter, to his back
+  const dashing = p.dashT > 0;                             // a dash slips past a fighter, to his back
   for(const g of level.guards){
     if(g.type === 'guard' || g.dead || g.mode === 'kneel' || g.lane !== p.lane) continue;
+    if(dashing) continue;
+    if(p.y < g.y - g.h - 50) continue;                       // a plank or roof well above his head is not barred
     if(!g.stand && Math.abs(p.y - g.y) > TUNE.SIGHT_BAND) continue;
     if(g.type === 'shield' && p.y < g.y - g.h - 4) continue;   // §4: jump his 54 px height to get behind him
     const side = Math.sign(x0 - g.x) || -g.dir, lim = g.x + side*(g.w/2 + p.w/2);
@@ -2333,8 +2415,9 @@ function movePlayer(dt){
     // ruling 32: each line stays up its reading time; a key press (jump, J/X, Enter) advances to the next
     const press = p.scene.lt > 0.25 && (jumpQueued > 0 || attackQueued || p.scene.adv);
     p.scene.adv = false;
-    if(p.scene.lt >= lineTime(HANDOVER_LINES[p.scene.line][1]) || press){ p.scene.line++; p.scene.lt = 0; }
-    if(p.scene.line >= HANDOVER_LINES.length) endHandover();
+    const SL = p.scene.lines || HANDOVER_LINES;
+    if(p.scene.lt >= lineTime(SL[p.scene.line][1]) || press){ p.scene.line++; p.scene.lt = 0; }
+    if(p.scene.line >= SL.length) endHandover();
     jumpQueued = 0; attackQueued = 0; shiftQueued = 0;
     p.vx = 0;
   }
@@ -2582,9 +2665,54 @@ function movePlayer(dt){
 }
 
 function endHandover(){
-  const p = player;
+  const p = player, sc = p.scene;
   p.scene = null;                            // owner, 2026-12-16: no sword is handed over; it waits on a stand
-  if(level.npc) level.npc.given = true;
+  if(!sc || !sc.lines){ if(level.npc) level.npc.given = true; return; }
+  const d = sc.def || {};
+  if(d.hideAfter) for(const a of level.actors) if(a.name === d.hideAfter){ a.hidden = true; spawnDust(a.x, a.y, 8); }
+  if(d.give){ RUN[d.give] = true; sfx.named(); floats.push({x:p.x, y:p.y-96, t:2.2, text:'A small bronze charm. A fish, worn smooth.', who:'Ilamaran'}); }
+  if(sc.onEnd) sc.onEnd();
+}
+// Story scenes (owner, 2026-12-30). A scene stops play for a few spoken lines; a "say" is one line that does not stop play.
+function startScene(lines, def, onEnd){
+  const p = player;
+  if(p.scene || !lines || !lines.length) return;
+  p.scene = {t:0, line:0, lt:0, lines, def:def||{}, onEnd};
+  p.vx = 0; p.dashT = 0; p.attackT = 0;
+  floats.length = 0;
+  if(def && def.show) for(const a of level.actors) if(a.name === def.show){ a.hidden = false; spawnDust(a.x, a.y, 8); }
+  window.__scenes = (window.__scenes || 0) + 1;
+}
+function sceneSpeaker(who, sc){
+  if(who === 'Ilamaran') return player;
+  const d = sc && sc.def || {};
+  if(d.spkObj) return d.spkObj;
+  const A = level.actors || [];
+  return (d.spk && A.find(a=>a.id === d.spk)) || A.filter(a=>a.name === who && !a.hidden).sort((a,b)=>Math.abs(a.x-player.x)-Math.abs(b.x-player.x))[0]
+      || level.guards.find(g=>g.name === who && !g.dead) || (who === 'Adittan' && level.npc) || {x:player.x + 150, y:player.y};
+}
+function updateStory(dt){
+  const p = player;
+  for(const sc of level.scenes || []){
+    if(sc.done || sc.on || p.scene || p.fadeT > 0 || !p.onGround || p.x < sc.x || p.x > sc.x + 500) continue;
+    sc.done = true;
+    if(sc.race){ level.race = {t:TUNE.RACE_TIME}; sc.x = 1e9; }
+    if(sc.race && !sc.say) continue;
+    if(sc.say) floats.push({x:(sc.race ? p.x + 60 : p.x), y:p.y - 100, t:3.2, text:sc.say[sc.say.length-1], who:sc.say[sc.say.length-2]});
+    else startScene(sc.need && !RUN[sc.need] ? sc.alt : sc.lines, sc);
+  }
+  // level 2: the timed run to the last ship
+  const R = level.race;
+  if(R && !level.castOff && p.fadeT <= 0 && !p.scene){
+    R.t -= dt;
+    if(R.t <= 0){
+      level.race = null; window.__raceLost = (window.__raceLost || 0) + 1;
+      floats.push({x:p.x, y:p.y-100, t:2.0, text:STORY.l2.late, who:'Ilamaran'});
+      startBackToBanner(false);
+      const sc = level.scenes.find(s=>s.race); sc.x = 10110; sc.done = false; sc.say = null;
+    }
+  }
+  if(R && level.castOff){ level.race = null; window.__raceWon = (window.__raceWon || 0) + 1; window.__raceLeft = R.t; }
 }
 
 // falls: one heart, then the ink-wash back to the banner (§5)
@@ -2699,7 +2827,7 @@ function nextAttack(g){
 }
 function fighterHitsHero(g){
   const p = player;
-  if(p.hurtT > 0 || p.fadeT > 0 || p.dashT > 0 || (p.leap && p.leap.moving) || p.lane !== g.lane || g.guardedThis) return;
+  if(p.hurtT > 0 || p.fadeT > 0 || p.dashT > 0 || p.scene || (p.leap && p.leap.moving) || p.lane !== g.lane || g.guardedThis) return;
   const reach = attackSpec(g.atkKind).reach;
   const front = g.x + g.dir*g.w/2, x0 = Math.min(front, front + g.dir*reach), x1 = Math.max(front, front + g.dir*reach);
   if(!rectsOverlap(p.x-p.w/2, p.y-p.h, p.w, p.h, x0, g.y-g.h, x1-x0, g.h)) return;
@@ -2750,6 +2878,7 @@ function updateFighter(g, dt){
   g.hitT = Math.max(0, g.hitT - dt); g.puffT = Math.max(0, g.puffT - dt); g.flashT = Math.max(0, (g.flashT||0) - dt);
   if(g.kbT > 0){ const d = Math.min(dt, g.kbT); g.x += g.kbV*d; g.kbT -= d; }   // the knockback slide
   if(g.mode === 'kneel'){                    // drops to one knee, raises an open hand, washes out
+    if(g.stays){ g.kneelT = Math.max(TUNE.FIGHT_KNEEL*0.999, g.kneelT); return; }   // the last defender stays, on one knee
     g.kneelT -= dt; if(g.kneelT <= 0) g.dead = true;
     return;
   }
@@ -2772,7 +2901,7 @@ function updateFighter(g, dt){
           g.x = clamp(g.x + g.dir*speed*dt, home[0] - TUNE.CHASE_LEASH, home[1] + TUNE.CHASE_LEASH);
         } else nextAttack(g);
       } else {
-        g.atkT -= dt;
+        g.atkT -= g.atk === 'raise' ? dt/(g.teleK||1) : dt;   // a named fighter (Kari, the last defender) winds up faster
         if(g.atk === 'raise' && g.atkT <= 0){ g.atk = 'thrust'; g.atkT = TUNE.FIGHT_THRUST; g.guardedThis = false; sfx.slash(); }
         else if(g.atk === 'thrust'){ fighterHitsHero(g); if(g.atkT <= 0){ g.atk = 'recover'; g.atkT = attackSpec(g.atkKind).rec; } }
         else if((g.atk === 'recover' || g.atk === 'stun') && g.atkT <= 0){
@@ -2808,7 +2937,9 @@ function updateFighter(g, dt){
       g.cutBy = p.swingId;
       const fromFront = Math.sign(p.x - g.x) === g.dir;
       const shieldOpen = g.atk === 'stun';
-      if(g.type === 'shield' && fromFront && !shieldOpen){   // §4: a front cut sparks on the shield
+      const guardUp = g.mustBeat && (g.atk === 'approach' || !g.atk) && g.mode !== 'kneel';   // a named duelist turns a plain cut aside: wait for his attack, parry it or slip behind
+      if(guardUp && fromFront && !g.guardHint){ g.guardHint = true; floats.push({x:g.x, y:g.y-124, t:3.0, text:hintText('He turns your blade. Parry his thrust or dash behind him, then strike.')}); }
+      if((g.type === 'shield' || guardUp) && fromFront && !shieldOpen){   // §4: a front cut sparks on the shield
         g.puffT = 0.3; sfx.clang(); spawnSparks(g.x + g.dir*16, g.y - 40, g.lane, p.face);
         p.shoveDir = -p.face; p.shoveLeft = TUNE.BLOCK_RECOIL;
         startHitstop(TUNE.HITSTOP_BLOCK, null);
@@ -2832,7 +2963,12 @@ function updateFighter(g, dt){
         g.kbV = Math.sign(g.x - p.x)*TUNE.KNOCK_DIST/TUNE.KNOCK_TIME; g.kbT = TUNE.KNOCK_TIME;
         if(g.mode !== 'engage'){ g.mode = 'engage'; g.outBandT = 0; }
         g.atk = 'recover'; g.atkT = TUNE.FIGHT_RECOVER; g.parried = false;
-        if(g.hp <= 0){ g.mode = 'kneel'; g.kneelT = TUNE.FIGHT_KNEEL; g.atk = null; }
+        if(g.hp <= 0){ g.mode = 'kneel'; g.kneelT = TUNE.FIGHT_KNEEL; g.atk = null; g.beaten = true;
+          if(g.beat){
+            if(g.ends){ g.name = 'Velan'; g.unmasked = true; }
+            if(level.actors) for(const a of level.actors) if(a.down) a.down = false;
+            level.pendingScene = {lines:g.beat, def:{spkObj: g.name === 'Velan' || g.name === 'Kari' ? g : null}, onEnd: g.ends ? ()=>{ sfx.win(); finishLevel(); } : null};
+          } }
         startHitstop(g.hp <= 0 ? TUNE.HITSTOP_KILL : TUNE.HITSTOP_HIT, g);
       }
     }
@@ -2946,6 +3082,7 @@ function updateSwords(dt){
       p.hasSword = true; p.sheathT = TUNE.SHEATH_PUSH; sfx.named();
       spawnInk(s.x, s.y - 40, s.lane);
       floats.push({x:p.x, y:p.y - 96, t:1.6, text: level.swordFound ? LINE_SWORD_AGAIN : LINE_SWORD_FOUND, who:'Ilamaran'});
+      if(!level.swordFound){ const sc = (level.scenes||[]).find(s=>s.on === 'sword'); if(sc && !sc.done){ sc.done = true; startScene(sc.lines, sc); } }
       level.swordFound = true; window.__swordTaken = (window.__swordTaken || 0) + 1;
     }
   }
@@ -3097,7 +3234,8 @@ function drawHazards(l){
 }
 function updateWorld(dt){
   const p = player;
-  updateHazards(dt);
+  updateStory(dt);
+  if(!player.scene) updateHazards(dt);
   updateSwords(dt);
 
   for(const c of level.coins){
@@ -3164,7 +3302,7 @@ function updateWorld(dt){
     b.p[1] = ny;
   }
 
-  updateGuards(dt);
+  if(!player.scene) updateGuards(dt);       // nothing moves against him while people talk
 
   // birds startle when the hero comes close on the main path
   for(const b of birds){
@@ -3184,8 +3322,18 @@ function updateWorld(dt){
     if(level.castOff.t >= TUNE.CAST_OFF_TIME){ level.castOff = null; finishLevel(); }
     return;
   }
+  if(level.pendingScene && hitstopT <= 0 && p.onGround){ const S = level.pendingScene; level.pendingScene = null; startScene(S.lines, S.def, S.onEnd); }
   const gl = level.goal;
-  if(p.lane===1 && Math.abs(p.x-gl.x) < 34 && Math.abs(p.y-gl.y) < 80){
+  const bar = level.guards.find(g=>g.mustBeat && !g.beaten);
+  if(bar && bar.mode !== 'engage' && p.lane === bar.lane && Math.abs(p.x - bar.x) < 260 && Math.abs(p.y - bar.y) < 100 && !p.scene){
+    bar.mode = 'engage'; bar.atk = 'approach'; bar.outBandT = 0;   // a named duelist always turns to fight
+  }
+  if(bar && p.lane === 1 && p.x > bar.x - 20 && p.y < bar.y - bar.h - 50) { p.x = bar.x - 20; p.vx = Math.min(p.vx, 0); }   // no road over his head
+  if(bar && p.lane === 1 && p.x > bar.x + 150 && !p.scene){    // behind him is fair, but the road stays shut until he yields
+    p.x = bar.x + 150; p.vx = Math.min(p.vx, 0);
+    if(!bar.said){ bar.said = true; floats.push({x:p.x, y:p.y-96, t:2.0, text:LINE_MUST_BEAT, who:'Ilamaran'}); }
+  }
+  if(!bar && !p.scene && !level.pendingScene && p.lane===1 && Math.abs(p.x-gl.x) < 34 && Math.abs(p.y-gl.y) < 80){
     sfx.win();
     if(level.castOffAtGoal && !level.castOff){ level.castOff = {t:0}; p.vx = 0; return; }
     finishLevel();
@@ -4001,6 +4149,13 @@ function teleRing(g, cx, cy, rgb){
 }
 // Srivijayan fighter (DESIGN.md §4): indigo waist cloth, ochre head cloth, a short straight sword; the
 // shield-bearer carries an oblong hide shield. Procedural until rig sheet 39 exists. No red anywhere.
+const ACTOR_LOOKS = {
+  kari:   {skin:'#6E4530', cloth:'#2F4A5A', sashC:'#C9A24A'},
+  suri:   {skin:'#8A5E3C', cloth:'#C9892E', sashC:'#6E8B3D'},
+  adittan:{skin:'#7A5236', cloth:'#CFC2A2', sashC:'#5E4429', elder:true},
+  elder:  {skin:'#8A5E3C', cloth:'#8C8674', sashC:'#4B5E9A', elder:true},
+  velan:  {skin:'#7A5236', cloth:'#3E4A44', sashC:'#CFC2A2'},
+};
 function drawFighter(g){
   const f = g.dir, x = g.x + hitstopOffset(g), y = g.y;
   ctx.save();
@@ -4021,8 +4176,13 @@ function drawFighter(g){
     ctx.filter = 'brightness('+(1 + 0.2*k).toFixed(2)+') drop-shadow(0 0 '+(1.5 + 2.5*k).toFixed(1)+'px rgba('+col+','+(0.5 + 0.5*k).toFixed(2)+'))';
   }
   const moving = g.mode === 'patrol' || g.mode === 'return' || (g.mode === 'engage' && g.atk === 'approach');
-  drawFigure(x, y, f, g.phase, {skin: g.chola ? '#6E4530' : '#7A5236', cloth: g.chola ? CRIMSON : '#4B5E9A', sashC: g.chola ? '#3A2A1C' : '#C9A24A', isGuard:true, noSpear:true,
+  const LK = g.look && ACTOR_LOOKS[g.look];
+  drawFigure(x, y, f, g.phase, {skin: LK ? LK.skin : g.chola ? '#6E4530' : '#7A5236', cloth: LK ? LK.cloth : g.chola ? CRIMSON : '#4B5E9A', sashC: LK ? LK.sashC : g.chola ? '#3A2A1C' : '#C9A24A', isGuard:true, noSpear:true,
     vx: moving ? 95 : 0, onGround:true, procedural:true});
+  if(g.look === 'velan' && !g.unmasked){      // a head cloth across the face
+    ctx.fillStyle = '#CFC2A2'; ctx.fillRect(x - 9, y - 78, 18, 9);
+    ctx.strokeStyle = '#CFC2A2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - f*8, y - 74); ctx.lineTo(x - f*20, y - 66); ctx.stroke();
+  }
   ctx.lineCap = 'round';
   const hx = x + f*10, hy = y - 46;
   let tip;
@@ -4402,6 +4562,14 @@ function drawLaneContents(l){
       ctx.fillText(mark, g.x, g.y - 92); ctx.textAlign = 'left';
     }
   }
+  for(const a of level.actors || []){        // story people (procedural, no new art)
+    if(a.lane !== l || a.hidden) continue;
+    const L = ACTOR_LOOKS[a.look] || ACTOR_LOOKS.elder, face = Math.sign(player.x - a.x) || -1;
+    ctx.save();
+    if(a.down || (a.look === 'adittan' && levelIdx === 2)){ ctx.translate(a.x, a.y); ctx.scale(1, a.look === 'adittan' ? 0.62 : 0.78); ctx.translate(-a.x, -a.y); }
+    drawFigure(a.x, a.y, face, 0, Object.assign({vx:0, onGround:true, procedural:true, unarmed:true}, L));
+    ctx.restore();
+  }
   if(l === 1 && level.npc){                  // Adittan, an older man of the company (procedural)
     const n = level.npc;
     drawFigure(n.x, n.y, -1, 0, {skin:'#7A5236', cloth:'#CFC2A2', sashC:'#5E4429', vx:0, onGround:true,
@@ -4501,6 +4669,13 @@ function drawHUD(){
     ctx.fill();
   }
   drawSwordGlyph(140 + (maxHearts()-3)*34, 30);
+  if(level.race){                              // level 2: time left to reach the last ship
+    const k = clamp(level.race.t/TUNE.RACE_TIME, 0, 1), bw = 260, bx = (W - bw)/2;
+    ctx.fillStyle = 'rgba(23,19,16,0.55)'; ctx.fillRect(bx - 3, 21, bw + 6, 18);
+    ctx.fillStyle = k < 0.3 ? '#B5342A' : '#E3BC6A'; ctx.fillRect(bx, 24, bw*k, 12);
+    ctx.fillStyle = '#E9DFC6'; ctx.font = '14px Marcellus, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('The last ship is casting off', W/2, 52);
+  }
   // no coin counter (DESIGN.md §6, Pillar 3)
   ctx.textAlign = 'left'; ctx.textBaseline='middle';
   // depth-plane indicator
@@ -4583,10 +4758,11 @@ function render(){
     const S = panelSize(f.text, f.who);
     drawPanelStacked(f.text, f.who, inView(f.x, S.hw), f.y, clamp(f.t/0.3, 0, 1), S);
   }
-  if(player.scene && level.npc && state === 'play' && !paused){             // the handover, one line at a time over the speaker
-    const i = Math.min(HANDOVER_LINES.length-1, player.scene.line || 0);
-    const [who, line] = HANDOVER_LINES[i];
-    const spk = who === 'Ilamaran' ? player : level.npc;
+  if(player.scene && (level.npc || player.scene.lines) && state === 'play' && !paused){   // a scene, one line at a time over the speaker
+    const SL = player.scene.lines || HANDOVER_LINES;
+    const i = Math.min(SL.length-1, player.scene.line || 0);
+    const [who, line] = SL[i];
+    const spk = player.scene.lines ? sceneSpeaker(who, player.scene) : who === 'Ilamaran' ? player : level.npc;
     const pl = placeDialogue(spk.x, spk.y - 112, line, who);
     drawPanelStacked(line, who, inView(pl.x, pl.S.hw), pl.base, 1, pl.S);
   }

@@ -12,7 +12,7 @@ const OUT = path.join(__dirname, 'out');
 // Game seconds allowed per level (the clock is simulated): 20 s plus twice the time the bare run to the goal
 // takes at top speed (385 px/s). The bot needs about 1.4x to 1.8x the bare run on level 1 to 3 (climbs,
 // swings, fights), so this leaves roughly 15 to 40 percent of slack.
-const limitFor = (goalX) => 20 + 2 * goalX / 385;
+const limitFor = (goalX) => 20 + 2 * goalX / 385 + 60;   // + 60 s: story scenes and the named duels (builder, 2026-12-30)
 // What each level's run must have used, so a green run proves the pieces work and were not walked around.
 const NEEDED = [
   { keys: ['handover', 'pole', 'rope', 'plank', 'push', 'leap', 'named'], text: 'handover, pole, rope, plank, block push, gate leap, a named kasu' },
@@ -483,7 +483,7 @@ sheet.save(out)`;
         // (ruling 32: one line per press; the first press is Enter, the rest J, and each press must advance one line)
         if (p.scene) {
           st = now;
-          const H = window.__ho || (window.__ho = { presses: 0, lines: [] });
+          const H = p.scene.lines ? (window.__ho2 || (window.__ho2 = { presses: 0, lines: [] })) : (window.__ho || (window.__ho = { presses: 0, lines: [] }));   // story scenes are counted apart from the handover
           if (H.lines[H.lines.length - 1] !== (p.scene.line || 0)) H.lines.push(p.scene.line || 0);
           if (p.scene.t > 0.3 && now - lastAtk > 300) {
             logit('skip-handover', Math.round(p.x), p.scene.line || 0);
@@ -575,7 +575,7 @@ sheet.save(out)`;
           hpSeen.set(g, g.hp);
         }
         if (foe) {
-          const gap = foe.x - p.x, shield = foe.type === 'shield', atk = foe.mode === 'engage' ? foe.atk : null;
+          const gap = foe.x - p.x, shield = foe.type === 'shield' || foe.mustBeat,   /* a named duelist blocks like a shield-bearer (builder, 2026-12-30) */ atk = foe.mode === 'engage' ? foe.atk : null;
           if (atk === 'raise') raiseSeen.add(foe);
           // Numbers (TUNE): fighters walk in at 180 px/s and halt 60 px away; his thrust reaches 83 px past his
           // center (hero center 96 px away is safe); the cut is live 0.085 to 0.16 s into the swing and reaches
