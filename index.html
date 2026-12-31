@@ -143,7 +143,7 @@
       <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move</span>
       <span><kbd>Space</kbd>/<kbd>W</kbd> jump · wall-jump · double-jump</span>
       <span><kbd>↑</kbd><kbd>↓</kbd> cross planes at the lamplit gates</span>
-      <span><kbd>J</kbd>/<kbd>X</kbd> strike: a sword cut, or a punch without it</span>
+      <span><kbd>J</kbd>/<kbd>X</kbd> strike · press as a blade glints gold to parry</span>
     </div>
     <button class="btn" id="startBtn">Begin the voyage</button>
     <button class="btn btn2" data-map>Voyage map</button>
@@ -455,6 +455,9 @@ const TUNE = {
   // Chola guards can be fought (owner, 2026-12-17: "with the sword I'm not able to fight the guards").
   // Knocked out, never killed: he drops, stars over his head, and fades. No blood, black ink only.
   GUARD_FIGHT:     true,   // false: guards cannot be hit (Decision 3 as written)
+  GUARD_DUEL:      true,   // owner, 2026-12-30: a guard who sees you squares up and fights like a Kadaram fighter:
+                           // he blocks the road, telegraphs each strike (gold: parry it), and yields when beaten.
+                           // false: the older sprint-and-catch guard (who can still be knocked out).
   GUARD_HP:           2,   // two cuts or four punches
   GUARD_STUN:      0.55,   // s he reels after a cut (a punch: half, and only PUNCH_STAGGER of the time)
   GUARD_KNOCK:       60,   // px a hit slides him back
@@ -1388,11 +1391,13 @@ function prepTraversal(L){
 // guard: patrols, sees forward, chases, scolds (DESIGN.md §3)
 // guard: [x1, x2, y, lane, type, 'stand'], type 'guard' (Chola, §3), 'fighter' or 'shield' (Srivijayan, §4)
 function makeGuard(g){
+  const chola = TUNE.GUARD_DUEL && (g[4] || 'guard') === 'guard';
+  if(chola){ g = g.slice(); g[4] = 'fighter'; g[6] = Object.assign({pattern: levelIdx === 0 ? 'gold' : 'full'}, g[6]); }
   const type = g[4] || 'guard', stand = g[5] === 'stand' || g[0] === g[1] && type !== 'guard';
   return {x: stand ? g[0] : g[0]+30, x1:g[0], x2:g[1], y:g[2], lane:g[3]??1, dir: stand ? -1 : 1, dead:false, w:26, h:54,
           phase:hash(g[0])*6, mode: stand ? 'stand' : 'patrol', modeT:0, seeT:0, chaseT:0, outBandT:0,
           type, stand, hp:(g[4] || 'guard') === 'guard' ? TUNE.GUARD_HP : TUNE.FIGHT_HP, atk:null, atkT:0, hitT:0, kneelT:0, cutBy:-1, puffT:0,
-          atkIdx:0, atkKind:'thrust', pattern:(g[6]&&g[6].pattern)||'full', teach:(g[6]&&g[6].teach)||null};
+          chola, atkIdx:0, atkKind:'thrust', pattern:(g[6]&&g[6].pattern)||'full', teach:(g[6]&&g[6].teach)||null};
 }
 
 function topAt(ln, cx){
@@ -1524,6 +1529,7 @@ function loadLevel(i){
                                       nk:c[3]==='named'?c[4]:null, taken: c[3]==='named' && !!RUN.found[c[4]], spin:hash(c[0])*6}));
   level.cued = {};
   level.guards = level.guards.map(makeGuard);
+  if(i === 0){ const g0 = level.guards.filter(g=>g.chola).sort((a,b)=>a.x-b.x)[0]; if(g0) g0.teach = 'gold'; }   // the first guard teaches the parry
   level.checkpoints = level.checkpoints.map(c=>({x:c[0], y:c[1], lit:false}));
   prepTraversal(level);
   prepHazards(level);
@@ -2668,7 +2674,7 @@ function fighterHitsHero(g){
 // the press against a gold thrust (DECISIONS 24): parry, guard, or (outside both) just a cut
 function tryParry(){
   const p = player;
-  if(levelIdx < TUNE.SWORD_FROM_LEVEL || p.parryCool > 0) return false;
+  if(levelIdx < TUNE.SWORD_USE_LEVEL || !p.hasSword || p.parryCool > 0) return false;
   for(const g of level.guards){
     if(g.type === 'guard' || g.dead || g.mode !== 'engage' || g.lane !== p.lane || g.atkKind !== 'thrust') continue;
     if(Math.sign(g.x - p.x) !== p.face || Math.abs(g.x - p.x) > TUNE.PARRY_RANGE) continue;
@@ -3969,7 +3975,7 @@ function drawFighter(g){
     ctx.filter = 'brightness('+(1 + 0.2*k).toFixed(2)+') drop-shadow(0 0 '+(1.5 + 2.5*k).toFixed(1)+'px rgba('+col+','+(0.5 + 0.5*k).toFixed(2)+'))';
   }
   const moving = g.mode === 'patrol' || g.mode === 'return' || (g.mode === 'engage' && g.atk === 'approach');
-  drawFigure(x, y, f, g.phase, {skin:'#7A5236', cloth:'#4B5E9A', sashC:'#C9A24A', isGuard:true, noSpear:true,
+  drawFigure(x, y, f, g.phase, {skin: g.chola ? '#6E4530' : '#7A5236', cloth: g.chola ? CRIMSON : '#4B5E9A', sashC: g.chola ? '#3A2A1C' : '#C9A24A', isGuard:true, noSpear:true,
     vx: moving ? 95 : 0, onGround:true, procedural:true});
   ctx.lineCap = 'round';
   const hx = x + f*10, hy = y - 46;

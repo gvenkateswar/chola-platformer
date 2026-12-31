@@ -733,3 +733,21 @@ corrupt men rather than his own side).
 The handover's last line is now builder text: "There are stands all the
 way to the sea. Use the flat if a guard bars your road." The guard's "Oof!"
 on a knockout is builder text too.
+
+## 2026-12-30, guards duel (owner feedback, branch claude/project-thread-i6vg5n-sword)
+
+Gaurav: "If I'm facing a guard I can never fight or block, even with a
+sword. I should be able to feel like it's more of a fight." Cause: a guard
+who saw him sprinted and caught on touch before a cut could land, and the
+parry was switched off outside level 3. Now (`TUNE.GUARD_DUEL`) a Chola
+guard uses the Kadaram fighter's rules: he squares up, blocks the road,
+telegraphs each strike (gold thrusts only in level 1, the black seal too
+in level 2), can be parried and countered, and kneels and yields when
+beaten. The first guard of level 1 teaches the parry. The sprint-and-catch
+guard from the earlier change is kept behind `GUARD_DUEL: false`.
+
+### To game-designer and tester
+
+DESIGN §3 (stealth) no longer describes levels 1 and 2. Gates, climbs and
+going behind a guard still avoid a fight. The smoke bot fights guards
+with its level 3 fight rules; its sneak rules no longer trigger.
