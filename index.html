@@ -123,6 +123,7 @@
   }
   #tL{left:4%; bottom:5%;} #tR{left:calc(4% + 74px); bottom:5%;}
   #tJ{right:4%; bottom:5%;} #tA{right:calc(4% + 74px); bottom:5%;}
+  #tK{right:calc(4% + 148px); bottom:5%;}
   #tP{left:4%; top:4%; width:48px; height:48px; font-size:16px;}
   #tU{right:4%; bottom:calc(5% + 74px);} #tD{right:calc(4% + 74px); bottom:calc(5% + 74px);}
 </style>
@@ -143,7 +144,8 @@
       <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move</span>
       <span><kbd>Space</kbd>/<kbd>W</kbd> jump · wall-jump · double-jump</span>
       <span><kbd>↑</kbd><kbd>↓</kbd> cross planes at the lamplit gates</span>
-      <span><kbd>J</kbd>/<kbd>X</kbd> strike · press as a blade glints gold to parry</span>
+      <span><kbd>J</kbd>/<kbd>X</kbd> strike · press three times for a combo · press as a blade glints gold to parry</span>
+      <span><kbd>Shift</kbd>/<kbd>K</kbd> dash, also in the air and past a fighter · hold jump against a wall to run up it</span>
     </div>
     <button class="btn" id="startBtn">Begin the voyage</button>
     <button class="btn btn2" data-map>Voyage map</button>
@@ -215,7 +217,7 @@
 
   <div id="touchui">
     <div class="tbtn" id="tL">◀</div><div class="tbtn" id="tR">▶</div>
-    <div class="tbtn" id="tJ">⤒</div><div class="tbtn" id="tA">⚔</div>
+    <div class="tbtn" id="tJ">⤒</div><div class="tbtn" id="tA">⚔</div><div class="tbtn" id="tK">»</div>
     <div class="tbtn" id="tU">▲</div><div class="tbtn" id="tD">▼</div>
     <div class="tbtn" id="tP">❚❚</div>
   </div>
@@ -334,9 +336,9 @@ const TUNE = {
   FIGHT_THRUST:    0.15,   // §4: thrust, one heart
   FIGHT_REACH:       70,   // §4: thrust hitbox reaches 70 px ahead of his front edge
   FIGHT_RECOVER:    0.7,   // §4: recovery, when a cut lands (the shield-bearer's only open window)
-  FIGHT_HP:           2,   // §4: two cuts defeat him
+  FIGHT_HP:           3,   // owner, 2026-12-30 (was 2): one full combo, or a leaping cut and one more, defeats him
   FIGHT_CUT_REACH:   64,   // report #1 (was 56): cut lands within 64 px past his edge, 77 px center to center
-  ATTACK_BUFFER:   0.13,   // report #3: a press during a swing is kept this long (same as the jump buffer)
+  ATTACK_BUFFER:   0.20,   // report #3: a press during a swing is kept this long (was 0.13; longer so a mashed combo chains)
   CUT_TIME:        0.28,   // §2: one cut lasts 0.28 s
   CUT_ACTIVE_START:0.085,  // report #4: the hitbox is live only while the blade is forward (frames 5 to 9
   CUT_ACTIVE_END:  0.16,   // of this animation's strike and overshoot), so the freeze shows the blade through him
@@ -448,6 +450,15 @@ const TUNE = {
   // The sword as a pickup (owner, 2026-12-16): found on a stand in level 1, knocked out of his hand by any
   // hit (a catch, a stone, a fighter's blow), and found again on the next stand. Without it he punches.
   SWORD_LOSE_ON_HIT: true, // false: a hit never takes the sword
+  // New moves (owner, 2026-12-30: "better game play, like in the newer Prince of Persia games")
+  DASH_SPEED:       780,   // px/s; the hero runs 385
+  DASH_TIME:       0.17,   // s; about 130 px. Nothing can hit him during it, and it passes through a fighter
+  DASH_COOL:       0.55,   // s before the next dash; one air dash per jump
+  WALLRUN_SPEED:    470,   // px/s up a wall while jump is held and he leans into it
+  WALLRUN_TIME:    0.40,   // s per airtime, about 190 px
+  COMBO_WINDOW:    0.55,   // s from one cut's start to the next press for the combo to go on
+  COMBO_LUNGE:      385,   // px/s forward step on cuts two and three
+  FINISH_DMG:         2,   // the third cut of a combo, or a cut landed in the air, counts two
   PUNCH_TIME:      0.22,   // s, a quick jab
   PUNCH_REACH:       30,   // px past the fighter's edge (the sword reaches 64)
   PUNCH_DMG:        0.5,   // a fighter takes 2 cuts or 4 punches
@@ -569,10 +580,10 @@ function dimPal(p, amt){ return {top:shade(p.top,amt), topD:shade(p.topD,amt), f
 
 // ============================================================ input
 const keys = {};
-let jumpQueued = 0, attackQueued = 0, shiftQueued = 0;
+let jumpQueued = 0, attackQueued = 0, shiftQueued = 0, dashQueued = 0;
 const KEYMAP = {ArrowLeft:'L', a:'L', A:'L', ArrowRight:'R', d:'R', D:'R',
                 ' ':'J', w:'J', W:'J', ArrowUp:'U', ArrowDown:'F',
-                j:'X', J:'X', x:'X', X:'X', s:'F', S:'F'};
+                j:'X', J:'X', x:'X', X:'X', s:'F', S:'F', Shift:'D', k:'D', K:'D', l:'D', L:'D'};
 addEventListener('keydown', e=>{
   const k = KEYMAP[e.key]; if(!k) return;
   e.preventDefault();
@@ -580,6 +591,7 @@ addEventListener('keydown', e=>{
     keys[k]=true;
     if(k==='J') jumpQueued = 0.13;
     if(k==='X') attackQueued = TUNE.ATTACK_BUFFER;
+    if(k==='D') dashQueued = 0.13;
     if(k==='U') shiftQueued = -1;         // toward background
     if(k==='F') shiftQueued = +1;         // toward foreground
   }
@@ -596,6 +608,7 @@ function bindTouch(id, fn, k){
 bindTouch('tL', null, 'L'); bindTouch('tR', null, 'R');
 bindTouch('tJ', ()=>{ jumpQueued=0.13; }, 'J');
 bindTouch('tA', ()=>{ attackQueued=TUNE.ATTACK_BUFFER; });
+bindTouch('tK', ()=>{ dashQueued=0.13; });
 bindTouch('tU', ()=>{ shiftQueued=-1; }, 'U');   // held for climbing (§2a)
 bindTouch('tD', ()=>{ shiftQueued=+1; }, 'F');
 
@@ -2265,6 +2278,7 @@ function baleStop(b, nx){
 // only within his band (a vine or a high walk passes him). Chola guards never block (§3).
 function fighterBlock(x0){
   const p = player;
+  if(p.dashT > 0) return;                                  // a dash slips past a fighter, to his back
   for(const g of level.guards){
     if(g.type === 'guard' || g.dead || g.mode === 'kneel' || g.lane !== p.lane) continue;
     if(!g.stand && Math.abs(p.y - g.y) > TUNE.SIGHT_BAND) continue;
@@ -2359,6 +2373,11 @@ function movePlayer(dt){
     p.swingId = (p.swingId||0) + 1;
     if(p.punch){ p.attackT = TUNE.PUNCH_TIME; sfx.punch(); }
     else { p.attackT = TUNE.CUT_TIME; sfx.slash(); level.swordDrawn = true; }
+    // the combo: a press soon after the last cut is cut two, then three (the finisher); a cut in the air is a leaping cut
+    p.combo = (!p.punch && time - (p.lastCutAt ?? -9) < TUNE.COMBO_WINDOW) ? (p.combo % 3) + 1 : 1;
+    p.lastCutAt = time; p.airCut = !p.punch && !p.onGround;
+    if(p.combo > 1 && p.onGround) p.vx = p.face*TUNE.COMBO_LUNGE;
+    if(p.combo === 3){ sfx.whoosh(900); spawnDust(p.x, p.y, 6); }
     if(!p.punch && !level.firstCut){                    // §2 sign 4: the first cut sweeps an ink stroke along the blade
       level.firstCut = true; p.strokeT = TUNE.FIRST_STROKE;
       floats.push({x:p.x, y:p.y-96, t:2.0, text:LINE_FIRST_CUT, who:'Ilamaran'});
@@ -2367,6 +2386,17 @@ function movePlayer(dt){
   p.strokeT = Math.max(0, (p.strokeT||0) - dt);
   attackQueued = Math.max(0, attackQueued - dt);     // report #3: kept for 0.13 s if he is mid-swing
   p.attackT = Math.max(0, p.attackT - dt);
+  // dash: a burst along the ground or once per jump; nothing hits him during it
+  p.dashCool = Math.max(0, (p.dashCool||0) - dt);
+  if(p.onGround) p.airDashed = false;
+  if(dashQueued > 0 && !p.climb && !p.scene && p.dashCool <= 0 && !(p.dashT > 0) && p.shoveLeft <= 0 && (p.onGround || !p.airDashed)){
+    dashQueued = 0; p.dashT = TUNE.DASH_TIME; p.dashCool = TUNE.DASH_COOL;
+    p.dashDir = keys.L && !keys.R ? -1 : keys.R && !keys.L ? 1 : p.face; p.face = p.dashDir;
+    if(!p.onGround) p.airDashed = true;
+    sfx.whoosh(700); spawnDust(p.x, p.y, p.onGround ? 8 : 0);
+    window.__dashes = (window.__dashes || 0) + 1;            // read by tests
+  }
+  dashQueued = Math.max(0, dashQueued - dt);
 
   // grab a pole or rope: touch it airborne, or hold ↑ beside it
   if(!p.climb && p.grabCool <= 0 && !p.scene){
@@ -2405,11 +2435,25 @@ function movePlayer(dt){
     } else if(Math.sign(p.vx) === -down) cap = Math.min(cap, TUNE.SLOPE_UP_GANG);   // gangplank, uphill
   }
   p.vx = clamp(p.vx, -cap, cap);
+  if(p.dashT > 0){
+    p.dashT -= dt; p.vx = p.dashDir*TUNE.DASH_SPEED;
+    particles.push({x:p.x - p.dashDir*10, y:p.y - 14 - Math.random()*36, vx:-p.dashDir*60, vy:0, t:.22, r:5+Math.random()*5, col:'rgba(30,22,16,0.35)', grav:0, lane:p.lane});
+    if(p.dashT <= 0) p.vx = p.dashDir*MAXV;
+  }
 
   const sliding = !p.onGround && p.wallDir !== 0 && dir === p.wallDir && p.vy > 0;
   p.sliding = sliding;
   p.vy += 2300*dt;
   if(sliding) p.vy = Math.min(p.vy, 150);
+  if(p.dashT > 0 && !p.onGround) p.vy = 0;                 // an air dash flies level
+  // wall run: lean into a wall in the air with jump held and he runs up it, once per jump
+  if(p.onGround) p.wallRunT = TUNE.WALLRUN_TIME;
+  p.wallRunning = !p.onGround && p.wallDir !== 0 && dir === p.wallDir && keys.J && p.wallRunT > 0 && !(p.dashT > 0);
+  if(p.wallRunning){
+    p.wallRunT -= dt; p.vy = -TUNE.WALLRUN_SPEED; p.sliding = false;
+    if(Math.random() < dt*30) spawnDust(p.x + p.wallDir*12, p.y, 1);
+    if(!p.wallRunCounted){ p.wallRunCounted = true; window.__wallRuns = (window.__wallRuns || 0) + 1; }
+  } else if(p.onGround) p.wallRunCounted = false;
   p.vy = Math.min(p.vy, 1200);
 
   if(jumpQueued > 0){
@@ -2655,7 +2699,7 @@ function nextAttack(g){
 }
 function fighterHitsHero(g){
   const p = player;
-  if(p.hurtT > 0 || p.fadeT > 0 || (p.leap && p.leap.moving) || p.lane !== g.lane || g.guardedThis) return;
+  if(p.hurtT > 0 || p.fadeT > 0 || p.dashT > 0 || (p.leap && p.leap.moving) || p.lane !== g.lane || g.guardedThis) return;
   const reach = attackSpec(g.atkKind).reach;
   const front = g.x + g.dir*g.w/2, x0 = Math.min(front, front + g.dir*reach), x1 = Math.max(front, front + g.dir*reach);
   if(!rectsOverlap(p.x-p.w/2, p.y-p.h, p.w, p.h, x0, g.y-g.h, x1-x0, g.h)) return;
@@ -2777,7 +2821,9 @@ function updateFighter(g, dt){
       } else {
         // a hit: flash, flinch, a knockback slide, an ink streak along the cut and torn cloth (report #7)
         const counter = shieldOpen && g.parried && g.type !== 'shield';   // §4: the counter counts two
-        g.hp -= p.punch ? TUNE.PUNCH_DMG : counter ? 2 : 1; g.hitT = TUNE.HURT_POSE; g.flashT = TUNE.FLASH_TIME; sfx.thud();
+        const finish = !p.punch && (p.combo === 3 || p.airCut);
+        g.hp -= p.punch ? TUNE.PUNCH_DMG : counter ? 2 : finish ? TUNE.FINISH_DMG : 1;
+        if(finish){ spawnRing(g.x, g.y - 40); shake = Math.max(shake, 7); } g.hitT = TUNE.HURT_POSE; g.flashT = TUNE.FLASH_TIME; sfx.thud();
         // a punch only sometimes stops his attack (owner, 2026-12-16: "doesn't always save me")
         if(p.punch && g.hp > 0 && g.atk !== 'recover' && Math.random() >= TUNE.PUNCH_STAGGER){ startHitstop(TUNE.HITSTOP_HIT, g); return; }
         kick(p.face);
@@ -2925,7 +2971,7 @@ function drawBlade(x, y, a){                   // straight double-edged blade, g
 }
 function hazardHit(fromX){
   const p = player;
-  if(p.hurtT > 0 || p.fadeT > 0) return;
+  if(p.hurtT > 0 || p.fadeT > 0 || p.dashT > 0) return;
   window.__hazardHits = (window.__hazardHits || 0) + 1;      // read by tests (smoke INFO line)
   p.hp -= 1; p.hurtT = TUNE.INVULN; shake = 12; sfx.hurt(); loseSword(fromX);
   spawnBurst(p.x, p.y - 28, INK, 14, p.lane);              // black ink, never crimson
