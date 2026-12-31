@@ -751,3 +751,26 @@ guard from the earlier change is kept behind `GUARD_DUEL: false`.
 DESIGN §3 (stealth) no longer describes levels 1 and 2. Gates, climbs and
 going behind a guard still avoid a fight. The smoke bot fights guards
 with its level 3 fight rules; its sneak rules no longer trigger.
+
+## 2026-12-30, new moves (owner request, branch claude/project-thread-i6vg5n-moves)
+
+Gaurav asked for "better game play, like in the newer Prince of Persia
+games" and picked "story draft, then moves".
+
+### To game-designer and level-designer
+
+Four moves, all numbers in `TUNE` (DASH_*, WALLRUN_*, COMBO_*, FINISH_DMG):
+- **Dash** (Shift, K or L; touch »): 0.17 s at 780 px/s, about 130 px,
+  on the ground or once per jump. Nothing hits him during it, and it
+  passes through a fighter to his back.
+- **Wall run**: in the air, leaning into a wall with jump held, he runs
+  up it for 0.4 s (about 190 px), once per jump. A wall jump still works
+  after it.
+- **Combo**: three cuts in a row; cuts two and three step forward; the
+  third counts two.
+- **Leaping cut**: a cut landed while in the air counts two.
+Fighters and guards now have 3 hit points (was 2), and the attack buffer
+is 0.20 s (was 0.13) so a mashed combo chains. The levels were not
+reshaped for these moves; the wall run in particular lets the player skip
+some poles and steps. The level docs need rooms that ask for the moves.
+The story draft is a Claude Doc, not in the repo, until Gaurav approves.
