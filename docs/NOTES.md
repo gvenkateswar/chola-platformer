@@ -774,3 +774,53 @@ is 0.20 s (was 0.13) so a mashed combo chains. The levels were not
 reshaped for these moves; the wall run in particular lets the player skip
 some poles and steps. The level docs need rooms that ask for the moves.
 The story draft is a Claude Doc, not in the repo, until Gaurav approves.
+
+## 2026-12-30, story scenes (owner request, branch claude/project-thread-i6vg5n-story)
+
+Gaurav asked for "more heart and drive and history for the story", told
+Claude to decide the story draft's open questions, and added that the game
+should be "enjoyable for an adult or high schooler, not just a 10 year
+old". The story draft and its decisions are a Claude Doc:
+https://claude.ai/artifact/VtTaYGgAAxo8WZGzhoRZQZ
+
+### To creative-director and game-designer
+
+- Decision 2 changes by the owner's word: the audience is teens and
+  adults. Loss is shown (Adittan dies on the beach, in text). Gore still
+  is not shown.
+- VISION pillar 2 stays: the emperor never hears of Ilamaran.
+- Named duelists (Kari at the end of level 1, the masked defender at the
+  end of level 3) turn a plain front cut aside. The player has to parry,
+  or dash behind, and strike in the opening. They wind up 20 to 25
+  percent faster than a fighter and have 5 and 8 hit points. The level
+  cannot be finished until they yield.
+- Level 2 ends with a timed run from the last banner to the last ship,
+  `TUNE.RACE_TIME` 12 s. The test bot takes 8 s.
+
+### To narrative-designer
+
+All story text is builder text in `STORY`, `HANDOVER_LINES`, the three
+level `story` cards and one new paragraph on the end screen. It follows
+the story draft. Please take it into `docs/SCRIPT.md` and correct it.
+Everything about Ilamaran, Velan, Adittan, Kari, Suri and the old
+fisherman is [invented]. "The king of Kadaram went aboard our ships a
+prisoner" rests on RESEARCH section 3.3 (the Thanjavur inscription). The
+Tiruvadirai star line is [invented] and the historian should replace it
+with a real sailing rule. The end screen's older paragraph ("the only
+great overseas naval expedition in Indian history") was not written in
+this change and has no source tag.
+
+### To tester
+
+`tests/smoke.js` changed in three places: 60 s more per level for scenes
+and duels, story scenes counted apart from the handover, and the bot
+fights a named duelist the way it fights a shield-bearer.
+
+### Gaps
+
+- No new art. Story people are the procedural figure in new colors.
+  Adittan on the beach and Kari at the gate are drawn squashed to show
+  them down.
+- Kari does not run beside the player in the level 2 race, and he does
+  not fight in level 3. He speaks only.
+- Nobody has hand-played these scenes.
